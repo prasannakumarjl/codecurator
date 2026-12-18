@@ -316,6 +316,22 @@ pub(crate) fn hardcoded_colors(ctx: &Ctx, out: &mut Round) {
         };
         let expr = format!("{local}{}", &token.expr[token.export.len()..]);
         let replacement = if f.jsx_attr { format!("{{{expr}}}") } else { expr };
+        if ctx
+            .options
+            .format
+            .overflows(ctx.source, (f.span.start, f.span.end), &replacement)
+        {
+            out.notes.push(Finding::file(
+                Severity::Info,
+                "hardcoded-color",
+                format!(
+                    "{} left on line {}: `{replacement}` would make the line longer than the formatter's line width",
+                    f.literal,
+                    ctx.source[..f.span.start as usize].matches('\n').count() + 1
+                ),
+            ));
+            continue;
+        }
         out.edits.push((f.span, replacement));
         replaced += 1;
     }

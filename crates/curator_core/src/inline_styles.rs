@@ -208,14 +208,34 @@ fn line_indent(source: &str, offset: u32) -> &str {
     &line[..line.len() - line.trim_start_matches([' ', '\t']).len()]
 }
 
-/// `key: {` + properties one per line + `}` at `indent`.
-fn entry(source: &str, props: &[Span], key: &str, indent: &str) -> String {
+/// `key: {` + properties one per line + `}` at `indent`; `comma` after the last property.
+fn entry(source: &str, props: &[Span], key: &str, indent: &str, comma: bool) -> String {
     let mut s = format!("{indent}{key}: {{\n");
-    for p in props {
-        s.push_str(&format!("{indent}{indent}{},\n", text(source, *p)));
+    for (k, p) in props.iter().enumerate() {
+        let sep = if k + 1 < props.len() || comma { "," } else { "" };
+        s.push_str(&format!("{indent}{indent}{}{sep}\n", text(source, *p)));
     }
     s.push_str(&format!("{indent}}},"));
     s
+}
+
+/// One indentation level of the file: from its first indented line, else two spaces.
+fn file_indent(source: &str) -> String {
+    source
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| &l[..l.len() - l.trim_start_matches([' ', '\t']).len()])
+        .find(|i| !i.is_empty())
+        .map_or_else(
+            || "  ".to_owned(),
+            |i| {
+                if i.starts_with('\t') {
+                    "\t".into()
+                } else {
+                    i.to_owned()
+                }
+            },
+        )
 }
 
 pub(crate) fn inline_styles(ctx: &Ctx, out: &mut Round) {
@@ -330,6 +350,28 @@ pub(crate) fn inline_styles(ctx: &Ctx, out: &mut Round) {
     // Keys: one per distinct object text.
     let mut by_text: BTreeMap<String, String> = BTreeMap::new();
     let mut new_entries: Vec<(String, &[Span])> = Vec::new();
+    let found: Vec<&Found> = found
+        .iter()
+        .filter(|f| {
+            // The key is not known yet: `styles.` + the base name is its shortest form.
+            let shortest = format!("styles.{}", f.base);
+            let over = ctx.options.format.overflows(ctx.source, (f.span.start, f.span.end), &shortest);
+            if over {
+                out.notes.push(Finding::file(
+                    Severity::Info,
+                    "inline-style",
+                    format!(
+                        "inline style on line {} left: moving it would make the line longer than the formatter's line width",
+                        ctx.source[..f.span.start as usize].matches('\n').count() + 1
+                    ),
+                ));
+            }
+            !over
+        })
+        .collect();
+    if found.is_empty() {
+        return;
+    }
     for f in &found {
         let norm: String = text(ctx.source, f.span)
             .chars()
@@ -349,20 +391,29 @@ pub(crate) fn inline_styles(ctx: &Ctx, out: &mut Round) {
         out.edits.push((f.span, format!("styles.{key}")));
     }
 
-    let indent = existing.and_then(|o| o.properties.first()).map_or_else(
-        || "  ".to_owned(),
-        |p| line_indent(ctx.source, p.span().start).to_owned(),
-    );
-    let indent = if indent.is_empty() {
-        "  ".to_owned()
-    } else {
-        indent
-    };
+    // Layout of the new entries: the existing StyleSheet's indent, else the formatter's, else the
+    // file's own. Trailing commas follow the formatter (default: yes).
+    let format = &ctx.options.format;
+    let indent = existing
+        .and_then(|o| o.properties.first())
+        .map(|p| line_indent(ctx.source, p.span().start).to_owned())
+        .filter(|i| !i.is_empty())
+        .unwrap_or_else(|| {
+            if format.formatter {
+                format.indent.clone()
+            } else {
+                file_indent(ctx.source)
+            }
+        });
+    let comma = !format.formatter || format.trailing_comma;
     let objects: Vec<String> = new_entries
         .iter()
-        .map(|(key, props)| entry(ctx.source, props, key, &indent))
+        .map(|(key, props)| entry(ctx.source, props, key, &indent, comma))
         .collect();
-    let block = objects.join("\n");
+    let mut block = objects.join("\n");
+    if !comma {
+        block = block.trim_end_matches(',').to_owned();
+    }
     match existing {
         Some(o) => match o.properties.last() {
             Some(last) => {
@@ -407,7 +458,44 @@ pub(crate) fn inline_styles(ctx: &Ctx, out: &mut Round) {
             .find(|s| matches!(s, ImportDeclarationSpecifier::ImportSpecifier(_)))
             .expect("checked above");
         let at = first.span().start;
-        out.edits.push((Span::new(at, at), "StyleSheet, ".into()));
+        let decl = crate::clean::text(ctx.source, rn.span);
+        let insert = if decl.contains('\n') {
+            // A wrapped import stays one name per line.
+            format!("StyleSheet,\n{}", line_indent(ctx.source, at))
+        } else {
+            "StyleSheet, ".to_owned()
+        };
+        let longer = format!(
+            "{}{insert}{}",
+            &decl[..(at - rn.span.start) as usize],
+            &decl[(at - rn.span.start) as usize..]
+        );
+        if !decl.contains('\n') && format.overflows(ctx.source, (rn.span.start, rn.span.end), &longer) {
+            // Too long for one line now: lay the import out as the formatter would.
+            let names: Vec<&str> = std::iter::once("StyleSheet")
+                .chain(rn.specifiers.iter().flatten().filter_map(|s| match s {
+                    ImportDeclarationSpecifier::ImportSpecifier(n) => {
+                        Some(crate::clean::text(ctx.source, n.span))
+                    }
+                    _ => None,
+                }))
+                .collect();
+            let head = match rn.specifiers.iter().flatten().find_map(|s| match s {
+                ImportDeclarationSpecifier::ImportDefaultSpecifier(d) => {
+                    Some(crate::clean::text(ctx.source, d.span))
+                }
+                _ => None,
+            }) {
+                Some(d) => format!("import {d}, "),
+                None => "import ".to_owned(),
+            };
+            let semi = if decl.ends_with(';') { ";" } else { "" };
+            let tail = format!(" from {}{semi}", crate::clean::text(ctx.source, rn.source.span));
+            out.edits
+                .push((rn.span, format.named_import(&head, &names, &tail)));
+        } else {
+            out.edits.push((Span::new(at, at), insert));
+        }
         out.added_imports.insert("StyleSheet".into());
     }
     out.changes.push(Finding::file(

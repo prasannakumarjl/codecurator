@@ -150,7 +150,6 @@ impl Format {
     pub fn named_import(&self, head: &str, names: &[&str], tail: &str) -> String {
         let pad = if self.bracket_spacing { " " } else { "" };
         let one = format!("{head}{{{pad}{}{pad}}}{tail}", names.join(", "));
-        // Prettier and Biome count the width in characters; a tab counts as one here.
         if one.chars().count() <= self.width {
             return one;
         }
@@ -166,6 +165,40 @@ impl Format {
         s.push('}');
         s.push_str(tail);
         s
+    }
+}
+
+impl Format {
+    /// With a formatter, whether replacing `span` by `replacement` (one line) would make its line
+    /// longer than the line width when it was not before. The formatter would then re-wrap the
+    /// line, so a `check` right after `curator` would fail.
+    pub fn overflows(&self, source: &str, span: (u32, u32), replacement: &str) -> bool {
+        if !self.formatter || replacement.contains('\n') {
+            return false;
+        }
+        let (start, end) = (span.0 as usize, span.1 as usize);
+        let line_start = source[..start].rfind('\n').map_or(0, |i| i + 1);
+        let line_end = source[end..].find('\n').map_or(source.len(), |i| end + i);
+        // A span over several lines becomes one line: start of its first line + replacement + rest
+        // of its last line. Before, the longest of those lines.
+        let old_longest = |s: &str| s.lines().map(|l| l.chars().count()).max().unwrap_or(0);
+        let width = |s: &str| {
+            s.chars()
+                .map(|c| if c == '\t' { self.indent_width() } else { 1 })
+                .sum::<usize>()
+        };
+        let old = if source[start..end].contains('\n') {
+            old_longest(&source[line_start..line_end])
+        } else {
+            width(&source[line_start..line_end])
+        };
+        let new = width(&source[line_start..start]) + width(replacement) + width(&source[end..line_end]);
+        new > self.width && new > old
+    }
+
+    /// Columns one indentation level takes (a tab counts as the indent width the formatter uses).
+    fn indent_width(&self) -> usize {
+        if self.indent == "\t" { 2 } else { self.indent.len() }
     }
 }
 
