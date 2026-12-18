@@ -1,6 +1,6 @@
 {
   "name": "codecurator",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Prettier formats your code. Curator curates it: one standard layout for every file, unused code removed, notes kept with the code.",
   "keywords": ["react", "react-native", "vue", "svelte", "angular", "flutter", "swiftui", "compose", "organise", "clean-code", "cli"],
   "license": "MIT",
@@ -12,10 +12,10 @@
   "files": ["bin", "index.js"],
   "engines": { "node": ">=18" },
   "optionalDependencies": {
-    "@codecurator/cli-darwin-arm64": "0.1.1",
-    "@codecurator/cli-darwin-x64": "0.1.1",
-    "@codecurator/cli-linux-arm64": "0.1.1",
-    "@codecurator/cli-linux-x64": "0.1.1",
-    "@codecurator/cli-win32-x64": "0.1.1"
+    "@codecurator/cli-darwin-arm64": "0.1.2",
+    "@codecurator/cli-darwin-x64": "0.1.2",
+    "@codecurator/cli-linux-arm64": "0.1.2",
+    "@codecurator/cli-linux-x64": "0.1.2",
+    "@codecurator/cli-win32-x64": "0.1.2"
   }
 }
