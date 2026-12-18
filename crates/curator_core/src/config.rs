@@ -386,11 +386,12 @@ pub fn tsconfig_preserves_imports(text: &str) -> bool {
             == Some("preserve")
 }
 
-/// What Curator takes from the nearest tsconfig / jsconfig.
+/// What Curator takes from the nearest tsconfig / jsconfig and formatter config.
 #[derive(Debug, Default, PartialEq, Eq)]
 struct TsInfo {
     aliases: Vec<String>,
     preserves_imports: bool,
+    format: crate::format::Format,
 }
 
 fn find_tsconfig(dir: &Path) -> Option<PathBuf> {
@@ -480,7 +481,11 @@ impl ConfigResolver {
         };
         let ts = self.ts_for(file);
         let want_aliases = options.organise.imports.enabled && options.organise.imports.detect_aliases;
-        if (!want_aliases || ts.aliases.is_empty()) && !ts.preserves_imports && !self.allow_new_files {
+        if (!want_aliases || ts.aliases.is_empty())
+            && !ts.preserves_imports
+            && !self.allow_new_files
+            && !ts.format.formatter
+        {
             return Ok(Resolved::Options(options));
         }
         let key = (Arc::as_ptr(&options) as usize, Arc::as_ptr(&ts) as usize);
@@ -493,6 +498,8 @@ impl ConfigResolver {
         }
         extended.clean.ts_preserves_imports = ts.preserves_imports;
         extended.clean.allow_new_files = self.allow_new_files;
+        extended.organise.imports.format = ts.format.clone();
+        extended.clean.format = ts.format.clone();
         extended.prepare()?;
         let extended = Arc::new(extended);
         self.with_ts.lock().expect("lock").insert(key, extended.clone());
@@ -504,15 +511,16 @@ impl ConfigResolver {
         if let Some(a) = self.ts_by_dir.lock().expect("lock").get(&dir) {
             return a.clone();
         }
-        let info = Arc::new(
-            find_tsconfig(&dir)
-                .and_then(|p| std::fs::read_to_string(p).ok())
-                .map(|t| TsInfo {
-                    aliases: tsconfig_aliases(&t),
-                    preserves_imports: tsconfig_preserves_imports(&t),
-                })
-                .unwrap_or_default(),
-        );
+        let mut info = find_tsconfig(&dir)
+            .and_then(|p| std::fs::read_to_string(p).ok())
+            .map(|t| TsInfo {
+                aliases: tsconfig_aliases(&t),
+                preserves_imports: tsconfig_preserves_imports(&t),
+                format: Default::default(),
+            })
+            .unwrap_or_default();
+        info.format = crate::format::Format::detect(&dir);
+        let info = Arc::new(info);
         // Share one Arc per distinct result, so settings are extended once per tsconfig.
         let mut map = self.ts_by_dir.lock().expect("lock");
         let shared = map.values().find(|a| **a == info).cloned().unwrap_or(info);

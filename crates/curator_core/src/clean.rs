@@ -35,6 +35,9 @@ pub struct Cleaned {
     /// New file text, or `None` when nothing changes.
     pub output: Option<String>,
     pub findings: Vec<Finding>,
+    /// How many of `findings` (the first ones) are changes made; the rest are notes about what was
+    /// left alone, true of the output.
+    pub changes: usize,
     /// Files to create (absolute path, text): only with `allow_new_files`.
     pub new_files: Vec<(std::path::PathBuf, String)>,
 }
@@ -43,6 +46,7 @@ impl Cleaned {
     fn unchanged(findings: Vec<Finding>) -> Self {
         Cleaned {
             output: None,
+            changes: 0,
             findings,
             new_files: Vec::new(),
         }
@@ -119,10 +123,12 @@ fn clean_lf(path: &Path, source: &str, options: &CleanOptions) -> Cleaned {
         changes.extend(round.changes);
         current = output;
     }
+    let made = changes.len();
     changes.extend(notes);
     let output = (current != source).then_some(current);
     Cleaned {
         output,
+        changes: made,
         findings: changes,
         new_files,
     }
@@ -319,7 +325,7 @@ fn unused_imports(ctx: &Ctx, level: Level, out: &mut Round) {
                 .iter()
                 .filter(|s| !unused.iter().any(|u| u.span() == s.span()))
                 .collect();
-            partial.push((decl.span, rebuild(source, decl, &keep)));
+            partial.push((decl.span, rebuild(source, decl, &keep, &options.format)));
             out.removed_imports
                 .extend(unused.iter().map(|s| s.local().name.to_string()));
             out.changes.push(Finding::file(
@@ -496,8 +502,21 @@ fn describe(source: &str, spec: &ImportDeclarationSpecifier) -> String {
 }
 
 /// The import with only `keep` left, in the original style.
-fn rebuild(source: &str, decl: &ImportDeclaration, keep: &[&ImportDeclarationSpecifier]) -> String {
+fn rebuild(
+    source: &str,
+    decl: &ImportDeclaration,
+    keep: &[&ImportDeclarationSpecifier],
+    format: &crate::format::Format,
+) -> String {
     let original = text(source, decl.span);
+    let mut tail = format!(" from {}", text(source, decl.source.span));
+    if let Some(with) = &decl.with_clause {
+        tail.push(' ');
+        tail.push_str(text(source, with.span));
+    }
+    if original.ends_with(';') {
+        tail.push(';');
+    }
     let mut head = String::from(if matches!(decl.import_kind, ImportOrExportKind::Type) {
         "import type "
     } else {
@@ -530,6 +549,10 @@ fn rebuild(source: &str, decl: &ImportDeclaration, keep: &[&ImportDeclarationSpe
     if !named.is_empty() {
         if !first.is_empty() {
             head.push_str(", ");
+        }
+        // With a formatter: exactly what it would print.
+        if format.formatter {
+            return format.named_import(&head, &named, &tail);
         }
         // Keep the original style: `{ a }` or `{a}`, and for multi-line lists the trailing comma
         // and the closing brace's indentation.
@@ -571,15 +594,7 @@ fn rebuild(source: &str, decl: &ImportDeclaration, keep: &[&ImportDeclarationSpe
             head.push_str(&format!("{{{pad}{}{pad}}}", named.join(", ")));
         }
     }
-    head.push_str(" from ");
-    head.push_str(text(source, decl.source.span));
-    if let Some(with) = &decl.with_clause {
-        head.push(' ');
-        head.push_str(text(source, with.span));
-    }
-    if original.ends_with(';') {
-        head.push(';');
-    }
+    head.push_str(&tail);
     head
 }
 

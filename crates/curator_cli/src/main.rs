@@ -17,7 +17,7 @@
 //! curator hooks install --claude|--cursor
 //! curator lsp                  Language Server Protocol on stdio (diagnostics, code actions, CodeLens)
 //! curator init                 write curator.config.json (detected stack, scope, base)
-//! curator mcp                  MCP server on stdio (outline, why, check, organise)
+//! curator mcp                  MCP server on stdio (outline, map, summary, context, why, check, organise)
 //! curator rules export [--target agents|claude|cursor|copilot|windsurf]   layout rules for AI agents
 //!   (no paths)               the config's "scope": changed (default), staged or all
 //!   --all                    every file
@@ -208,7 +208,7 @@ enum Command {
         #[arg(long)]
         base: Option<String>,
     },
-    /// Model Context Protocol server on stdio, for AI agents (tools: outline, why, check, organise).
+    /// Model Context Protocol server on stdio, for AI agents (tools: outline, map, summary, context, why, check, organise).
     Mcp {
         /// Use this configuration file for every file instead of looking one up.
         #[arg(long)]

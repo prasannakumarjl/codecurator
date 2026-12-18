@@ -9,6 +9,7 @@ pub mod colors;
 pub mod config;
 pub mod curate;
 mod eol;
+pub mod format;
 pub mod imports;
 pub(crate) mod inline_styles;
 pub(crate) mod layout;

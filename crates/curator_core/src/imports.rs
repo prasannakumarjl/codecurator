@@ -170,7 +170,12 @@ fn has_inner_comment(comments: &[Span], span: Span) -> bool {
 }
 
 /// Merged text for imports of one module, or `None` when merging is not clearly safe.
-fn merge_text(source: &str, comments: &[Span], items: &[&Item]) -> Option<String> {
+fn merge_text(
+    source: &str,
+    comments: &[Span],
+    items: &[&Item],
+    format: &crate::format::Format,
+) -> Option<String> {
     let mut default: Option<&str> = None;
     let mut named: Vec<&str> = Vec::new();
     let mut multiline = false;
@@ -227,6 +232,9 @@ fn merge_text(source: &str, comments: &[Span], items: &[&Item]) -> Option<String
             head.push_str(", ");
         }
     }
+    if format.formatter && !named.is_empty() {
+        return Some(format.named_import(&head, &named, &format!(" from {from}{semi}")));
+    }
     let one_line = format!("{head}{} from {from}{semi}", braces(&named, None));
     if !multiline && one_line.len() <= 100 {
         return Some(one_line);
@@ -269,7 +277,7 @@ fn plan_run(source: &str, comments: &[Span], run: &[Item], options: &Options) ->
         }
         for idx in by_module.values().filter(|v| v.len() > 1) {
             let items: Vec<&Item> = idx.iter().map(|&i| &run[i]).collect();
-            if let Some(merged) = merge_text(source, comments, &items) {
+            if let Some(merged) = merge_text(source, comments, &items, &options.imports.format) {
                 let first_text = text(source, items[0].start, items[0].decl.span.start).to_owned();
                 let trailing = text(source, items[0].decl.span.end, items[0].end).to_owned();
                 replacement.insert(idx[0], Some(format!("{first_text}{merged}{trailing}")));

@@ -1,5 +1,7 @@
 //! The full pipeline for one file: clean, then organise the cleaned text. Clean runs first because
-//! both edit imports; organising last also lays out what clean left.
+//! both edit imports; organising last also lays out what clean left. When organise changes the text
+//! (e.g. merges two imports of one module), clean runs again on it, so one run reaches the result
+//! a second run would: `curate(curate(x)) == curate(x)`.
 
 use std::path::Path;
 
@@ -26,32 +28,61 @@ pub struct Curated {
     pub new_files: Vec<(std::path::PathBuf, String)>,
 }
 
+/// Clean ⇄ organise rounds after the first, at most.
+const MAX_ROUNDS: usize = 3;
+
 pub fn curate(path: &Path, source: &str, settings: &Settings, passes: Passes) -> Curated {
-    let mut findings = Vec::new();
+    let run_clean = passes != Passes::Organise && settings.clean.enabled;
+    let run_organise = passes != Passes::Clean && settings.organise.enabled;
+    // Clean findings: changes made (all rounds) and notes about the final text (last round).
+    let mut changes: Vec<Finding> = Vec::new();
+    let mut notes: Vec<Finding> = Vec::new();
+    let mut organised: Vec<Finding> = Vec::new();
     let mut current: Option<String> = None;
     let mut new_files = Vec::new();
-    if passes != Passes::Organise && settings.clean.enabled {
-        let c = clean(path, source, &settings.clean);
-        findings.extend(c.findings);
+    if run_clean {
+        let mut c = clean(path, source, &settings.clean);
+        notes = c.findings.split_off(c.changes);
+        changes = c.findings;
         current = c.output;
         new_files = c.new_files;
     }
     // A created file gets the same layout it would get on the next run.
-    if passes != Passes::Clean && settings.organise.enabled {
+    if run_organise {
         for (p, text) in &mut new_files {
             if let Some(o) = organise(p, text, &settings.organise).output {
                 *text = o;
             }
         }
     }
-    if passes != Passes::Clean && settings.organise.enabled {
-        let text = current.as_deref().unwrap_or(source);
-        let o = organise(path, text, &settings.organise);
-        findings.extend(o.findings);
-        if o.output.is_some() {
-            current = o.output;
+    if run_organise {
+        let mut rounds = 0;
+        loop {
+            let text = current.as_deref().unwrap_or(source);
+            let o = organise(path, text, &settings.organise);
+            for f in o.findings {
+                if !organised.contains(&f) {
+                    organised.push(f);
+                }
+            }
+            let Some(out) = o.output else { break };
+            current = Some(out);
+            if !run_clean || rounds == MAX_ROUNDS {
+                break;
+            }
+            rounds += 1;
+            let mut c = clean(path, current.as_deref().unwrap_or(source), &settings.clean);
+            let c_notes = c.findings.split_off(c.changes);
+            notes = c_notes;
+            let Some(out) = c.output else { break };
+            changes.extend(c.findings);
+            new_files.extend(c.new_files);
+            current = Some(out);
         }
     }
+    let mut findings = changes;
+    findings.extend(notes);
+    findings.extend(organised);
     Curated {
         output: current.filter(|t| t != source),
         findings,

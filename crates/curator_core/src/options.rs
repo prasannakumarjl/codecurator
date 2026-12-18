@@ -64,6 +64,9 @@ pub struct ImportOptions {
     pub merge_duplicates: bool,
     /// Also treat `compilerOptions.paths` of the nearest `tsconfig.json` / `jsconfig.json` as aliases.
     pub detect_aliases: bool,
+    /// The project's formatter settings, for imports Curator rewrites. Detected, not configured.
+    #[serde(skip)]
+    pub format: crate::format::Format,
     #[serde(skip)]
     alias_regexes: Vec<Regex>,
 }
@@ -83,6 +86,7 @@ impl Default for ImportOptions {
             alias_patterns: ["^@/", "^~/", "^packages/", "^apps/"].map(String::from).to_vec(),
             merge_duplicates: true,
             detect_aliases: true,
+            format: crate::format::Format::default(),
             alias_regexes: vec![],
         };
         o.alias_regexes = o
@@ -353,6 +357,9 @@ pub struct CleanOptions {
     /// The caller can create files (the CLI): lets `aggressive` move a large file's styles out.
     #[serde(skip)]
     pub allow_new_files: bool,
+    /// The project's formatter settings, for imports clean rewrites. Detected, not configured.
+    #[serde(skip)]
+    pub format: crate::format::Format,
 }
 
 impl Default for CleanOptions {
@@ -364,6 +371,7 @@ impl Default for CleanOptions {
             ts_preserves_imports: false,
             color_tokens: None,
             allow_new_files: false,
+            format: crate::format::Format::default(),
         }
     }
 }

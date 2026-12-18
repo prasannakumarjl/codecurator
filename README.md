@@ -125,7 +125,9 @@ lists, not replacing them). Format, lookup and examples: [docs/packs.md](docs/pa
 
 **Imports** (every file): directives stay first; side-effect imports (`import 'x'`) and any other statement
 are barriers; groups react → third-party → aliases → relative → styles → assets, one blank line between
-groups, stable inside a group; imports of one module merged when unambiguous.
+groups, stable inside a group; imports of one module merged when unambiguous. An import Curator rewrites (merged,
+or with names removed) is laid out the way the project's Prettier or Biome config would print it (line width,
+indentation, trailing comma, bracket spacing; `.editorconfig` too), so a formatter check right after passes.
 
 **Components and hooks**:
 
@@ -298,7 +300,7 @@ only imports `@AGENTS.md` is left alone. `curator rules print` shows the text; `
 **Outline and MCP for agents.** `curator outline <file> [--json]` prints a file's sections with line ranges
 (imports, each symbol, and inside components and hooks: routing & context, store, state & refs, effects,
 handlers, return …), so an agent reads 20 lines instead of 1,200. `curator mcp` is a Model Context Protocol
-server on stdio with six tools: `outline`, `map`, `context`, `why` (notes, TODOs and removed code recorded for a symbol),
+server on stdio with seven tools: `outline`, `map`, `summary` (a folder's summary), `context`, `why` (notes, TODOs and removed code recorded for a symbol),
 `check` (what would change, no writes) and `organise` (returns the diff; writes only with `write: true`).
 Paths are relative to the project root; paths outside it are refused.
 
