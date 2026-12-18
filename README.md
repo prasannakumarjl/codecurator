@@ -12,6 +12,8 @@
 
 Curator is a fast, safe codebase organiser that brings consistency and clarity to your projects.
 
+<p align="center"><img src="brand/demo.gif" alt="A messy React Native component: Curator removes the unused import and moves each line into its section: store, state, derived values, effects, handlers, render." width="720"></p>
+
 - **Organise**: put source files into a predictable structure.
 - **Clean**: remove unused code safely.
 - **Notes**: keep TODOs and removed-code history connected to your project.
@@ -19,6 +21,25 @@ Curator is a fast, safe codebase organiser that brings consistency and clarity t
   codebase.
 
 Free and open source under the MIT licence. Status: 0.1.0 preview. Design: [docs/DESIGN.md](docs/DESIGN.md).
+
+## Supported languages and frameworks
+
+| Language / framework | Files | Organise | Clean |
+|---|---|---|---|
+| React, React Native, Expo, Next.js, Remix | `.js` `.jsx` `.ts` `.tsx` | Components, hooks, class components, imports, and every file kind: slices, sagas, tests, stories, routes, types | ✓ |
+| Angular | `.ts` | Class members (inputs, signals, lifecycle hooks, methods), imports | ✓ |
+| Vue | `.vue` | `<script setup>` layout, imports | |
+| Svelte | `.svelte` | Component script layout, imports | |
+| Flutter | `.dart` | Widget and `State` members | |
+| SwiftUI | `.swift` | `View` members | |
+| Jetpack Compose, Kotlin | `.kt` | Top-level composables and previews, class members | |
+| Python | `.py` | Class members | |
+| Java | `.java` | Class members | |
+| Go | `.go` | Top-level declarations: constants, variables, types with their constructors and methods | |
+
+Clean (unused imports, locals, state and styles, empty effects, colours, inline styles) runs on JavaScript and
+TypeScript files today. Libraries Curator knows: Redux and Redux Toolkit, React Redux, Zustand, TanStack Query,
+Jest, Vitest, Storybook; community packs for MobX, Valtio, XState and TanStack Router ([docs/packs.md](docs/packs.md)).
 
 ## Install
 

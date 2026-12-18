@@ -13,6 +13,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="demo.css">
 <link rel="preload" href="fonts/Inter-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face { font-family: Inter; font-weight: 400; font-display: swap; src: url(fonts/Inter-Regular.woff2) format("woff2"); }
@@ -133,6 +134,15 @@
   footer a:hover { color: var(--canvas); }
   footer nav { padding: 0; }
 
+  .langs { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-top: 36px; }
+  .lang { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 20px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .lang h4 { margin: 0; font-size: 17px; }
+  .lang p { margin: 0; color: var(--muted); font-size: 14.5px; flex: 1; }
+  .lang code { font-size: 13px; color: var(--canvas); }
+  .pill { align-self: flex-start; font: 600 11.5px var(--mono); padding: 4px 10px; border-radius: 99px; background: #13203A; color: var(--cyan); }
+  .pill.both { background: #22164A; color: var(--violet-soft); }
+  .libs { color: var(--dim); font-size: 15px; margin: 22px 0 0; }
+
   /* background: near-black with a faint code grid that fades out from the top centre */
   body { background:
       linear-gradient(rgba(148,163,184,.075) 1px, transparent 1px) 0 0 / 48px 48px,
@@ -181,17 +191,9 @@
     <h2>Every file, the same order.</h2>
     <p class="kicker">Open any component and know where to look: imports, store, state, derived values, effects,
       handlers, then the render. Curator moves code only when it is safe, and removes what nothing uses.
-      This is real output from <code>curator</code>.</p>
-    <div class="compare">
-      <div class="pane">
-        <header><b>OrderCard.tsx</b><span class="tag before">before</span></header>
-        <pre class="code plain" id="before"></pre>
-      </div>
-      <div class="pane">
-        <header><b>OrderCard.tsx</b><span class="tag after">after curator</span></header>
-        <pre class="code" id="after"></pre>
-      </div>
-    </div>
+      The result is real output from <code>curator</code>.</p>
+    <div data-curator-demo style="margin-top:40px"></div>
+    <noscript><p class="kicker">Enable JavaScript to see the animation, or try it in the <a href="playground/">playground</a>.</p></noscript>
   </div>
 </section>
 
@@ -232,12 +234,20 @@
 <section id="languages">
   <div class="wrap">
     <h2>One structure across your stack.</h2>
-    <div class="chips">
-      <span class="chip">React</span><span class="chip">React Native</span><span class="chip">Next.js</span>
-      <span class="chip">Vue</span><span class="chip">Svelte</span><span class="chip">Angular</span>
-      <span class="chip">Flutter</span><span class="chip">SwiftUI</span><span class="chip">Jetpack Compose</span>
-      <span class="chip">Kotlin</span><span class="chip">Python</span><span class="chip">Java</span><span class="chip">Go</span>
+    <p class="kicker">The same idea in every language: open a file and know where to look.</p>
+    <div class="langs">
+      <div class="lang"><h4>React · React Native</h4><p>Expo, Next.js, Remix. Components, hooks, class components, imports, slices, sagas, tests, stories, routes, types.</p><span class="pill both">Organise + Clean</span></div>
+      <div class="lang"><h4>Angular</h4><p>Class members: inputs, signals, lifecycle hooks, methods. Imports.</p><span class="pill both">Organise + Clean</span></div>
+      <div class="lang"><h4>Vue</h4><p><code>&lt;script setup&gt;</code> layout and imports in single-file components.</p><span class="pill">Organise</span></div>
+      <div class="lang"><h4>Svelte</h4><p>Component script layout and imports.</p><span class="pill">Organise</span></div>
+      <div class="lang"><h4>Flutter</h4><p>Widget and <code>State</code> members, from constructors to <code>build</code>.</p><span class="pill">Organise</span></div>
+      <div class="lang"><h4>SwiftUI</h4><p><code>View</code> members: environment, inputs, state, <code>body</code>, helpers.</p><span class="pill">Organise</span></div>
+      <div class="lang"><h4>Jetpack Compose · Kotlin</h4><p>Top-level composables and previews, class members.</p><span class="pill">Organise</span></div>
+      <div class="lang"><h4>Python</h4><p>Class members: constructors, dunders, properties, methods.</p><span class="pill">Organise</span></div>
+      <div class="lang"><h4>Java</h4><p>Class members: fields, constructors, methods, nested types.</p><span class="pill">Organise</span></div>
+      <div class="lang"><h4>Go</h4><p>Constants, variables, then each type with its constructor and methods.</p><span class="pill">Organise</span></div>
     </div>
+    <p class="libs">Knows Redux Toolkit, React Redux, Zustand, TanStack Query, Jest, Vitest and Storybook. Community packs for MobX, Valtio, XState and TanStack Router.</p>
   </div>
 </section>
 
@@ -294,81 +304,8 @@
   </div>
 </footer>
 
+<script src="demo.js"></script>
 <script>
-// Before / after: the "after" is real `curator` output for the "before".
-const BEFORE = [
-  ["", "import {useEffect, useState} from 'react';"],
-  ["", "import {openOrder} from '../store/orders';"],
-  ["", "import {Text, Pressable} from 'react-native';"],
-  ["", "import {useDispatch} from 'react-redux';"],
-  ["gone", "import {Badge} from './Badge';"],
-  ["", ""],
-  ["", "export function OrderCard({order}) {"],
-  ["", "  const handlePress = () => dispatch(openOrder(order.id));"],
-  ["", "  const [expanded, setExpanded] = useState(false);"],
-  ["", "  useEffect(() => {"],
-  ["", "    if (order.isNew) setExpanded(true);"],
-  ["", "  }, [order.isNew]);"],
-  ["", "  const dispatch = useDispatch();"],
-  ["", "  const total = `£${order.total.toFixed(2)}`;"],
-  ["", "  return ("],
-  ["", "    <Pressable onPress={handlePress}>"],
-  ["", "      <Text>{order.name}</Text>"],
-  ["", "      {expanded && <Text>{total}</Text>}"],
-  ["", "    </Pressable>"],
-  ["", "  );"],
-  ["", "}"],
-];
-const C = { imports: "var(--dim)", store: "var(--violet)", state: "var(--cyan)", derived: "var(--amber)", effects: "var(--violet-soft)", handlers: "var(--cyan)", render: "var(--canvas)" };
-const AFTER = [
-  ["imports", "import {useEffect, useState} from 'react';"],
-  ["imports", "import {Text, Pressable} from 'react-native';"],
-  ["", ""],
-  ["imports", "import {useDispatch} from 'react-redux';"],
-  ["", ""],
-  ["imports", "import {openOrder} from '../store/orders';"],
-  ["", ""],
-  ["", "export function OrderCard({order}) {"],
-  ["store", "  const dispatch = useDispatch();"],
-  ["", ""],
-  ["state", "  const [expanded, setExpanded] = useState(false);"],
-  ["", ""],
-  ["derived", "  const total = `£${order.total.toFixed(2)}`;"],
-  ["", ""],
-  ["effects", "  useEffect(() => {"],
-  ["effects", "    if (order.isNew) setExpanded(true);"],
-  ["effects", "  }, [order.isNew]);"],
-  ["", ""],
-  ["handlers", "  const handlePress = () => dispatch(openOrder(order.id));"],
-  ["render", "  return ("],
-  ["render", "    <Pressable onPress={handlePress}>"],
-  ["render", "      <Text>{order.name}</Text>"],
-  ["render", "      {expanded && <Text>{total}</Text>}"],
-  ["render", "    </Pressable>"],
-  ["render", "  );"],
-  ["", "}"],
-];
-function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-function paint(s) {
-  return esc(s)
-    .replace(/('[^']*'|`[^`]*`)/g, '<span class="s">$1</span>')
-    .replace(/\b(import|from|export|function|const|return|if)\b/g, '<span class="k">$1</span>')
-    .replace(/\b(useEffect|useState|useDispatch|dispatch|openOrder|setExpanded)\b(?=\()/g, '<span class="f">$1</span>')
-    .replace(/(&lt;\/?)(Pressable|Text)\b/g, '$1<span class="t">$2</span>');
-}
-function render(el, lines, labelled) {
-  let prev = null;
-  el.innerHTML = lines.map(([tag, src]) => {
-    const isLabel = labelled && tag && tag !== prev;
-    if (labelled && tag) prev = tag;
-    const style = labelled && C[tag] ? ` style="--c:${C[tag]}"` : "";
-    const cls = ["ln", isLabel ? "first" : "", tag === "gone" ? "gone" : ""].join(" ").trim();
-    const lab = labelled && tag ? tag : "";
-    return `<span class="${cls}"${style}><span class="lab">${lab}</span><span class="src">${paint(src) || " "}</span></span>`;
-  }).join("");
-}
-render(document.getElementById("before"), BEFORE, false);
-render(document.getElementById("after"), AFTER, true);
 document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500); } catch {}
 }));
