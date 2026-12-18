@@ -134,8 +134,9 @@ jobs:
         run: |
           if [ -z "$NODE_AUTH_TOKEN" ]; then echo "::warning::NPM_TOKEN not set: npm skipped"; exit 0; fi
           version=${GITHUB_REF_NAME#v}
+          # Each bin-<target> artifact holds <target>/curator[.exe].
           mkdir -p bins
-          for d in artifacts/bin-*; do mv "$d" "bins/${d#artifacts/bin-}"; done
+          cp -R artifacts/bin-*/* bins/
           node scripts/npm-platform-packages.mjs bins npm-out "$version"
           publish() {
             name=$(node -p "require('./$1/package.json').name")
