@@ -8,6 +8,7 @@ pub(crate) mod clean_rules;
 pub mod colors;
 pub mod config;
 pub mod curate;
+mod eol;
 pub mod imports;
 pub(crate) mod inline_styles;
 pub(crate) mod layout;

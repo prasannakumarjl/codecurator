@@ -96,6 +96,17 @@ fn check_case(case: &Case) -> Result<(), String> {
     if case.name.starts_with("out-of-order/") && result.output.is_none() {
         return Err("out-of-order case was not changed".into());
     }
+    // The same case with `\r\n` line endings gives the same output with `\r\n`.
+    if !input.contains('\r') {
+        let crlf = organise(&case.input, &input.replace('\n', "\r\n"), &options);
+        let got = crlf.output.unwrap_or_else(|| input.replace('\n', "\r\n"));
+        if got != expected.replace('\n', "\r\n") {
+            return Err(format!(
+                "differs with CRLF line endings:\n{}",
+                diff(&expected, &got.replace("\r\n", "\n"))
+            ));
+        }
+    }
     // 2. idempotence
     let again = organise(&case.output, &expected, &options);
     if let Some(second) = again.output {

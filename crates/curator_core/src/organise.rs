@@ -50,6 +50,15 @@ pub(crate) struct Target<'b, 'a> {
 
 /// Organise one file. Never panics on user input; never returns code that does not parse.
 pub fn organise(path: &Path, source: &str, options: &Options) -> Organised {
+    if crate::eol::crlf_only(source) {
+        let mut o = organise_lf(path, &crate::eol::to_lf(source), options);
+        o.output = o.output.map(|t| crate::eol::to_crlf(&t)).filter(|t| t != source);
+        return o;
+    }
+    organise_lf(path, source, options)
+}
+
+fn organise_lf(path: &Path, source: &str, options: &Options) -> Organised {
     if let Some(sfc) = crate::sfc::sfc_kind(path) {
         return crate::sfc::organise_sfc(path, source, options, sfc);
     }

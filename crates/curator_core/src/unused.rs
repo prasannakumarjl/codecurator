@@ -354,7 +354,7 @@ mod tests {
                     o => norm.push(o),
                 }
             }
-            let s = norm.to_string_lossy().into_owned();
+            let s = norm.to_string_lossy().replace('\\', "/");
             ["ts", "tsx"]
                 .iter()
                 .flat_map(|e| [format!("{s}.{e}"), format!("{s}/index.{e}")])

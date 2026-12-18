@@ -1,0 +1,4 @@
+# Fixtures and sources are LF on every platform; CRLF handling is tested by the fixture harnesses.
+* text=auto eol=lf
+*.png binary
+*.jar binary

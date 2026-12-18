@@ -65,7 +65,11 @@ fn mcp_session() {
         "{}",
         text(3)
     );
-    assert!(text(4).contains("-import {gone} from './gone';") && text(4).ends_with("wrote src/Card.tsx"));
+    assert!(
+        text(4).contains("-import {gone} from './gone';") && text(4).ends_with("wrote src/Card.tsx"),
+        "{}",
+        text(4)
+    );
     assert!(
         std::fs::read_to_string(&file)
             .unwrap()

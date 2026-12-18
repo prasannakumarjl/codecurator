@@ -73,6 +73,17 @@ fn check_case(dir: &Path) -> Result<(), String> {
     if actual != expected {
         return Err(format!("output differs:\n{}", diff(&expected, &actual)));
     }
+    // The same case with `\r\n` line endings gives the same output with `\r\n`.
+    if !input.contains('\r') {
+        let crlf = clean(&input_path, &input.replace('\n', "\r\n"), &options);
+        let got = crlf.output.unwrap_or_else(|| input.replace('\n', "\r\n"));
+        if got != expected.replace('\n', "\r\n") {
+            return Err(format!(
+                "differs with CRLF line endings:\n{}",
+                diff(&expected, &got.replace("\r\n", "\n"))
+            ));
+        }
+    }
     // Created files are compared with `created/<name>` (the real path must not exist, or no file is made).
     let created_dir = dir.join("created");
     let mut created: Vec<String> = Vec::new();

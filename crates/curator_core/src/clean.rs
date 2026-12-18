@@ -56,6 +56,18 @@ const CODE: &str = "unused-import";
 /// Rules run in rounds on a fresh parse, until a round changes nothing: removing one unused thing can
 /// leave another unused (a local that was the only user of an import).
 pub fn clean(path: &Path, source: &str, options: &CleanOptions) -> Cleaned {
+    if crate::eol::crlf_only(source) {
+        let mut c = clean_lf(path, &crate::eol::to_lf(source), options);
+        c.output = c.output.map(|t| crate::eol::to_crlf(&t)).filter(|t| t != source);
+        for (_, text) in &mut c.new_files {
+            *text = crate::eol::to_crlf(text);
+        }
+        return c;
+    }
+    clean_lf(path, source, options)
+}
+
+fn clean_lf(path: &Path, source: &str, options: &CleanOptions) -> Cleaned {
     if !options.enabled || path.to_string_lossy().ends_with(".d.ts") {
         return Cleaned::unchanged(vec![]);
     }
