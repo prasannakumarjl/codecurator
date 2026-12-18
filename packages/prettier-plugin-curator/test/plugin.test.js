@@ -33,6 +33,7 @@ export function Card({ title }) {
   const [open, setOpen] = useState(false);
 
   const onPress = () => setOpen(!open);
+
   return <Button title={title} onPress={onPress} />;
 }
 `,
