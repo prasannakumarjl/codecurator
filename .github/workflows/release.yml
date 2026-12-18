@@ -109,7 +109,7 @@ jobs:
     environment: release
     permissions:
       contents: write   # the GitHub release
-      id-token: write   # npm provenance
+      id-token: write   # npm provenance, VS Code Marketplace trusted publishing
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -150,11 +150,9 @@ jobs:
           for p in packs/*; do publish "$p"; done
 
       - name: VS Code Marketplace
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: |
-          if [ -z "$VSCE_PAT" ]; then echo "::warning::VSCE_PAT not set: VS Code Marketplace skipped"; exit 0; fi
-          npx --yes @vscode/vsce@3 publish --packagePath artifacts/vscode/curator-vscode.vsix --skip-duplicate
+        # Trusted publishing (OIDC): a policy on the `codecurator` publisher allows this repository's
+        # release.yml in the `release` environment; no token is stored.
+        run: npx --yes @vscode/vsce@4 publish --oidc --packagePath artifacts/vscode/curator-vscode.vsix --skip-duplicate
 
       - name: Open VSX
         env:

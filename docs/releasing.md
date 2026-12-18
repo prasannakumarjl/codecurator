@@ -11,7 +11,7 @@ Each token goes into **Settings → Environments → release → Environment sec
 | Channel | Account | Secret |
 |---|---|---|
 | npm: `codecurator`, `@codecurator/cli-*`, `prettier-plugin-curator`, `eslint-plugin-curator`, `curator-pack-*` | npmjs.com account with 2FA; create the organisation `codecurator` (free, public packages) | `NPM_TOKEN`: granular access token, read and write, packages and scopes: all (for the first release; narrow it to these packages afterwards) |
-| VS Code Marketplace | marketplace.visualstudio.com/manage: create publisher **codecurator** | `VSCE_PAT`: Azure DevOps personal access token, organisation "All accessible", scope Marketplace → Manage |
+| VS Code Marketplace | marketplace.visualstudio.com/manage: publisher **codecurator**; Trusted Publishing → Create: owner `prasannakumarjl`, repository `codecurator`, workflow `release.yml`, environment `release` | none (GitHub OIDC) |
 | Open VSX | open-vsx.org: sign in with GitHub, sign the publisher agreement | `OVSX_PAT`: access token from the profile page |
 | JetBrains Marketplace | plugins.jetbrains.com: the first version is uploaded by hand (the zip from the GitHub release), then | `JETBRAINS_TOKEN`: token from the profile page |
 
