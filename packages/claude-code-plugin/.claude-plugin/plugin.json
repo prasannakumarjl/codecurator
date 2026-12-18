@@ -1,6 +1,6 @@
 {
   "name": "curator",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Keeps React / React Native files in one standard layout: curates every file Claude edits, moves ticket notes to sidecars, and gives Claude outline, map, context and why tools.",
   "author": {
     "name": "Curator"

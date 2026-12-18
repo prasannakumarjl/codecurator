@@ -2,7 +2,7 @@
   "name": "curator",
   "displayName": "Curator – organise, clean & document code",
   "description": "Prettier formats your code. Curator curates it: one standard layout for every file, unused code removed, notes for each symbol. Needs the curator CLI (npm i -D codecurator).",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "codecurator",
   "license": "MIT",
   "icon": "icon.png",
