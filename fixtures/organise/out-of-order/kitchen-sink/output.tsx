@@ -125,6 +125,7 @@ function StatusPill({ status }: { status: string }) {
   const label = t(`status.${status}`);
 
   const onPress = () => setOpen((v) => !v);
+
   return (
     <Text onPress={onPress}>
       {label}
@@ -147,6 +148,7 @@ export function useOrderBadge(orderId: string) {
   );
 
   const reset = useCallback(() => setSeen(true), []);
+
   return { badge, reset };
 }
 

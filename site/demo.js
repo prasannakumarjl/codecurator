@@ -45,6 +45,7 @@
     ["effects", "  }, [order.isNew]);"],
     ["", ""],
     ["handlers", "  const handlePress = () => dispatch(openOrder(order.id));"],
+    ["", ""],
     ["render", "  return ("],
     ["render", "    <Pressable onPress={handlePress}>"],
     ["render", "      <Text>{order.name}</Text>"],
@@ -55,7 +56,7 @@
   ];
   const COLOR = { imports: "#64748B", store: "#8B5CF6", state: "#22D3EE", derived: "#F59E0B", effects: "#A78BFA", handlers: "#22D3EE", render: "#F8FAFC" };
   const LINE = 22, TOP = 16;
-  const T = { loop: 6400, run: 1100, strike: 1100, fadeOut: 1600, move: 2000, moveLen: 1100, labels: 3500, done: 3500, end: 5900, shown: 300 };
+  const T = { loop: 6400, run: 1100, strike: 1100, fadeOut: 1600, move: 2000, moveLen: 1100, labels: 3100, done: 3200, end: 5900, shown: 300 };
 
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function paint(s) {
@@ -76,6 +77,7 @@
     const body = root.querySelector(".demo-body");
     const status = root.querySelector(".demo-status");
     const lines = [];
+    const landed = []; // after-line → time its line has landed
     BEFORE.forEach((text, b) => {
       if (!text) return;
       const a = AFTER.findIndex(([, t]) => t === text);
@@ -84,6 +86,7 @@
       el.innerHTML = paint(text);
       body.appendChild(el);
       lines.push({ el, b, a, stagger: b * 14 });
+      if (a >= 0) landed[a] = T.move + b * 14 + T.moveLen;
     });
     const marks = [];
     let prev = null;
@@ -93,14 +96,14 @@
       bar.className = "demo-bar";
       bar.style.cssText = `top:${TOP + a * LINE}px;background:${COLOR[tag]}`;
       body.appendChild(bar);
-      marks.push({ el: bar, a });
+      marks.push({ el: bar, at: landed[a] ?? T.labels });
       if (tag !== prev) {
         const lab = document.createElement("div");
         lab.className = "demo-label";
         lab.textContent = tag;
         lab.style.cssText = `top:${TOP + a * LINE}px;color:${COLOR[tag]}`;
         body.appendChild(lab);
-        marks.push({ el: lab, a });
+        marks.push({ el: lab, at: landed[a] ?? T.labels });
       }
       prev = tag;
     });
@@ -123,7 +126,8 @@
         l.el.style.transform = `translateY(${from + (to - from) * p}px)`;
         l.el.style.opacity = 1;
       }
-      for (const m of marks) m.el.style.opacity = clamp((t - T.labels - m.a * 12) / 350);
+      // Each section label shows as soon as its line has landed, and stays to the end.
+      for (const m of marks) m.el.style.opacity = clamp((t - m.at + 150) / 250);
       status.className = "demo-status" + (t >= T.done ? " ok" : t >= T.run ? " run" : "");
       status.textContent = t >= T.done ? "✓ curated · removed unused import `Badge`" : t >= T.run ? "$ curator OrderCard.tsx" : "before";
     }

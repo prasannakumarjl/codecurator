@@ -469,9 +469,22 @@ fn plan_body(source: &str, comments: &[Span], scoping: &Scoping, target: &Target
         return plan;
     }
     for (segment, order) in new_orders {
-        plan.edits.push(rebuild(source, &chunks, &segment, &order, &|i| {
+        let (span, mut text) = rebuild(source, &chunks, &segment, &order, &|i| {
             infos[i].section().map_or(usize::MAX, |s| options.rank(s))
-        }));
+        });
+        // The final `return` is the render section: like every other section, it gets one blank
+        // line above it when the statements before it were reordered (DESIGN §16 decision 2).
+        let last = *segment.last().expect("segment");
+        if last + 2 == stmts.len()
+            && matches!(stmts[last + 1], Statement::ReturnStatement(_))
+            && source[chunks[last].end as usize..chunks[last + 1].start as usize]
+                .matches('\n')
+                .count()
+                == 1
+        {
+            text.push('\n');
+        }
+        plan.edits.push((span, text));
     }
     plan
 }
