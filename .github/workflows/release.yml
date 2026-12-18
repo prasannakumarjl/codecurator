@@ -139,8 +139,10 @@ jobs:
           cp -R artifacts/bin-*/* bins/
           node scripts/npm-platform-packages.mjs bins npm-out "$version"
           publish() {
+            # Each package's own version: community packs are versioned on their own.
             name=$(node -p "require('./$1/package.json').name")
-            if npm view "$name@$version" version >/dev/null 2>&1; then echo "$name@$version already published"; return; fi
+            own=$(node -p "require('./$1/package.json').version")
+            if npm view "$name@$own" version >/dev/null 2>&1; then echo "$name@$own already published"; return; fi
             cp LICENSE "$1/"
             (cd "$1" && npm publish --provenance --access public)
           }
