@@ -1,9 +1,24 @@
-# Curator
+<p align="center"><img src="brand/banner.svg" alt="curator" width="600"></p>
 
-> Prettier formats your code. Curator curates it.
+<h3 align="center">No more chaos.</h3>
+<p align="center"><b>A codebase humans and AI can navigate.</b><br>Organise. Clean. Curate.</p>
 
-Status: every planned wave (DESIGN §11) is built and tested locally; not released yet. MIT licence
-([LICENSE](LICENSE)). Design: [docs/DESIGN.md](docs/DESIGN.md).
+<p align="center">
+  <a href="LICENSE"><img alt="MIT Licence" src="https://img.shields.io/badge/licence-MIT-8B5CF6?style=flat-square&labelColor=05070D"></a>
+  <img alt="Built with Rust" src="https://img.shields.io/badge/built_with-Rust-22D3EE?style=flat-square&labelColor=05070D">
+  <img alt="Free and Open Source" src="https://img.shields.io/badge/free_%26_open_source-F59E0B?style=flat-square&labelColor=05070D">
+  <img alt="npm: codecurator" src="https://img.shields.io/badge/npm-codecurator-F8FAFC?style=flat-square&labelColor=05070D">
+</p>
+
+Curator is a fast, safe codebase organiser that brings consistency and clarity to your projects.
+
+- **Organise**: put source files into a predictable structure.
+- **Clean**: remove unused code safely.
+- **Notes**: keep TODOs and removed-code history connected to your project.
+- **AI**: give developers and AI agents project maps, outlines, context packs and tools to understand your
+  codebase.
+
+Free and open source under the MIT licence. Status: 0.1.0 preview. Design: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Install
 

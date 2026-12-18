@@ -4,20 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Curator playground</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   :root {
-    --bg: #fbfaf8; --panel: #ffffff; --ink: #1d1b19; --muted: #6b665f; --line: #e6e2dc;
-    --add: #e7f5ea; --add-ink: #1e6b34; --del: #fbeaea; --del-ink: #9b2c2c; --accent: #2f5bd3;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #161514; --panel: #1f1e1c; --ink: #ece8e2; --muted: #a39d94; --line: #34312d;
-      --add: #17301f; --add-ink: #8fd6a2; --del: #3a1d1d; --del-ink: #f0a0a0; --accent: #8ea8ff;
-    }
+    color-scheme: dark;
+    --bg: #05070D; --panel: #0C1220; --ink: #F8FAFC; --muted: #94A3B8; --line: #1E293B;
+    --add: #0F2E24; --add-ink: #86EFAC; --del: #3B1220; --del-ink: #FDA4AF; --accent: #8B5CF6;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, sans-serif; }
   header { padding: 20px 24px 8px; }
   h1 { margin: 0; font-size: 20px; }
   header p { margin: 4px 0 0; color: var(--muted); }
@@ -45,8 +41,8 @@
 </head>
 <body>
 <header>
-  <h1>Curator playground</h1>
-  <p>Paste a React or React Native file. Curator puts it in the standard layout and removes unused code, in your browser.</p>
+  <h1><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" style="vertical-align:-6px;margin-right:8px"><path fill="currentColor" d="M50 4H20L4 20v24l16 16h30l6-6-6-5H24l-9-9V24l9-9h26l6-5z"/><path fill="#8B5CF6" d="M27 21h17l-3 5H24z"/><path fill="#22D3EE" d="M27 29.5h25l-3 5H24z"/><path fill="#F59E0B" d="M27 38h15l-3 5H24z"/></svg>curator <span style="font-weight:400;color:var(--muted)">playground</span></h1>
+  <p>Paste a file. Curator puts it in one predictable structure and removes unused code, right in your browser: nothing is uploaded.</p>
 </header>
 <div class="bar">
   <label>File <input id="path" value="src/OrderList.tsx" spellcheck="false"></label>

@@ -1,0 +1,45 @@
+name: pages
+# The landing page (site/) and the playground (packages/playground, at /playground/) on GitHub Pages.
+# Runs only once the repository is public and Pages is set to "GitHub Actions".
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "packages/playground/**", "crates/curator_core/**", "crates/curator_wasm/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          rustup target add wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Playground
+        run: cargo build -p curator_wasm --target wasm32-unknown-unknown --release
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/playground
+          cp -R site/. _site/
+          cp packages/playground/index.html packages/playground/curator.js packages/playground/favicon.svg _site/playground/
+          cp target/wasm32-unknown-unknown/release/curator_wasm.wasm _site/playground/curator.wasm
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
