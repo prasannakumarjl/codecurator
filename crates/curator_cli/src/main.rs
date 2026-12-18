@@ -380,7 +380,13 @@ fn github_annotations(
     mode: Mode,
     verbose: bool,
 ) -> Result<()> {
+    // GitHub matches annotation paths with forward slashes, on Windows runners too.
     let file = r.path.to_string_lossy();
+    let file = if cfg!(windows) {
+        file.replace('\\', "/")
+    } else {
+        file.into_owned()
+    };
     let file = gh_escape(file.strip_prefix("./").unwrap_or(&file), true);
     if r.changed && mode == Mode::Check {
         let mut body = String::from("Curator would change this file; run `curator` on it.");
