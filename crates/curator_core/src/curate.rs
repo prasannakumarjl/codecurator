@@ -31,6 +31,13 @@ pub struct Curated {
 /// Clean ⇄ organise rounds after the first, at most.
 const MAX_ROUNDS: usize = 3;
 
+/// Lines that start an import statement.
+fn import_count(text: &str) -> usize {
+    text.lines()
+        .filter(|l| l.starts_with("import ") || l.starts_with("import{"))
+        .count()
+}
+
 pub fn curate(path: &Path, source: &str, settings: &Settings, passes: Passes) -> Curated {
     let run_clean = passes != Passes::Organise && settings.clean.enabled;
     let run_organise = passes != Passes::Clean && settings.organise.enabled;
@@ -66,8 +73,10 @@ pub fn curate(path: &Path, source: &str, settings: &Settings, passes: Passes) ->
                 }
             }
             let Some(out) = o.output else { break };
+            // Only a merge of imports can leave a name unused; moving code never does.
+            let merged = import_count(&out) < import_count(text);
             current = Some(out);
-            if !run_clean || rounds == MAX_ROUNDS {
+            if !run_clean || !merged || rounds == MAX_ROUNDS {
                 break;
             }
             rounds += 1;

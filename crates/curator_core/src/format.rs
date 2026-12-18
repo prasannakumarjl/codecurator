@@ -58,28 +58,38 @@ const PRETTIER_FILES: &[&str] = &[
 impl Format {
     /// Settings for files in `dir`: the nearest formatter config, searching up to the file system root.
     pub fn detect(dir: &Path) -> Format {
-        for d in dir.ancestors() {
-            for name in ["biome.json", "biome.jsonc"] {
-                if let Ok(text) = std::fs::read_to_string(d.join(name))
-                    && let Some(f) = Format::biome(&text)
-                {
-                    return f;
-                }
-            }
-            for name in PRETTIER_FILES {
-                if let Ok(text) = std::fs::read_to_string(d.join(name)) {
-                    return Format::prettier(&prettier_values(&text), editorconfig(d));
-                }
-            }
-            if let Ok(text) = std::fs::read_to_string(d.join("package.json"))
-                && let Some(p) = parse_json(&text).and_then(|v| v.get("prettier").cloned())
+        dir.ancestors().find_map(Format::in_dir).unwrap_or_default()
+    }
+
+    /// The formatter config in `dir` itself, if there is one (not its parents).
+    pub fn in_dir(d: &Path) -> Option<Format> {
+        for name in ["biome.json", "biome.jsonc"] {
+            if let Ok(text) = std::fs::read_to_string(d.join(name))
+                && let Some(f) = Format::biome(&text)
             {
-                // A string names a shared config package: its values are unknown, use defaults.
-                let values = if p.is_object() { p } else { Value::Null };
-                return Format::prettier(&values, editorconfig(d));
+                return Some(f);
             }
         }
-        Format::default()
+        // One directory listing instead of a read per possible Prettier file name.
+        let names: Vec<String> = std::fs::read_dir(d)
+            .ok()?
+            .flatten()
+            .filter_map(|e| e.file_name().into_string().ok())
+            .collect();
+        if let Some(name) = PRETTIER_FILES.iter().find(|n| names.iter().any(|x| x == *n))
+            && let Ok(text) = std::fs::read_to_string(d.join(name))
+        {
+            return Some(Format::prettier(&prettier_values(&text), editorconfig(d)));
+        }
+        if names.iter().any(|n| n == "package.json")
+            && let Ok(text) = std::fs::read_to_string(d.join("package.json"))
+            && let Some(p) = parse_json(&text).and_then(|v| v.get("prettier").cloned())
+        {
+            // A string names a shared config package: its values are unknown, use defaults.
+            let values = if p.is_object() { p } else { Value::Null };
+            return Some(Format::prettier(&values, editorconfig(d)));
+        }
+        None
     }
 
     /// From a Biome config; `None` when its formatter is turned off.

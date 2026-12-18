@@ -412,6 +412,8 @@ pub struct ConfigResolver {
     with_ts: Mutex<HashMap<(usize, usize), Arc<Settings>>>,
     /// Sets `clean.allow_new_files` on every result (the CLI, which can create files).
     allow_new_files: bool,
+    /// Folder → formatter settings that apply there (each folder looked at once).
+    format_by_dir: Mutex<HashMap<PathBuf, crate::format::Format>>,
 }
 
 impl ConfigResolver {
@@ -431,6 +433,7 @@ impl ConfigResolver {
             ts_by_dir: Mutex::new(HashMap::new()),
             with_ts: Mutex::new(HashMap::new()),
             allow_new_files: false,
+            format_by_dir: Mutex::new(HashMap::new()),
         })
     }
 
@@ -506,6 +509,21 @@ impl ConfigResolver {
         Ok(Resolved::Options(extended))
     }
 
+    /// The formatter settings for `dir`: its own config, else its parent's (cached per folder).
+    fn format_for(&self, dir: &Path) -> crate::format::Format {
+        if let Some(f) = self.format_by_dir.lock().expect("lock").get(dir) {
+            return f.clone();
+        }
+        let f = crate::format::Format::in_dir(dir)
+            .or_else(|| dir.parent().map(|p| self.format_for(p)))
+            .unwrap_or_default();
+        self.format_by_dir
+            .lock()
+            .expect("lock")
+            .insert(dir.to_path_buf(), f.clone());
+        f
+    }
+
     fn ts_for(&self, file: &Path) -> Arc<TsInfo> {
         let dir = absolute(file).parent().map(Path::to_path_buf).unwrap_or_default();
         if let Some(a) = self.ts_by_dir.lock().expect("lock").get(&dir) {
@@ -519,7 +537,7 @@ impl ConfigResolver {
                 format: Default::default(),
             })
             .unwrap_or_default();
-        info.format = crate::format::Format::detect(&dir);
+        info.format = self.format_for(&dir);
         let info = Arc::new(info);
         // Share one Arc per distinct result, so settings are extended once per tsconfig.
         let mut map = self.ts_by_dir.lock().expect("lock");
