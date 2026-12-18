@@ -1,0 +1,13 @@
+{
+  "name": "@codecurator/playground",
+  "license": "MIT",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Curator in the browser: paste a file, see it curated.",
+  "scripts": {
+    "build": "cargo build -p curator_wasm --target wasm32-unknown-unknown --release && cp ../../target/wasm32-unknown-unknown/release/curator_wasm.wasm curator.wasm",
+    "test": "node --test test/*.test.mjs",
+    "serve": "python3 -m http.server 8080"
+  }
+}

@@ -1,0 +1,8 @@
+[
+  {
+    "severity": "info",
+    "code": "hoist",
+    "component": "Price",
+    "message": "`format` (handlers) kept above `label` (derived), which needs it first"
+  }
+]

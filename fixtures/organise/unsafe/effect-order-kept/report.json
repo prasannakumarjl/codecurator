@@ -1,0 +1,8 @@
+[
+  {
+    "severity": "info",
+    "code": "hoist",
+    "component": "OrderScreen",
+    "message": "`useEffect` (effects) kept above `order` (routing), to keep effects and render-time calls in their original order"
+  }
+]

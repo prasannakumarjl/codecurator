@@ -1,0 +1,37 @@
+<idea-plugin>
+  <id>dev.codecurator.curator</id>
+  <name>Curator</name>
+  <vendor url="https://github.com/prasannakumarjl/codecurator">Curator</vendor>
+  <description><![CDATA[
+    Organise, clean and document code with <a href="https://github.com/prasannakumarjl/codecurator">Curator</a>:
+    one standard layout for React, React Native, Vue, Svelte, Angular, Flutter, SwiftUI, Jetpack Compose, Kotlin,
+    Python, Java and Go files.
+    <ul>
+      <li><b>Code | Curate File</b> (also in the editor's context menu) runs Curator on the open file.</li>
+      <li>Optionally on save: <b>Settings | Tools | Curator</b>.</li>
+    </ul>
+    Needs the <code>curator</code> binary: <code>npm i -D codecurator</code> (found in the project's
+    <code>node_modules/.bin</code>) or on the PATH, or set its path in the settings.
+  ]]></description>
+
+  <depends>com.intellij.modules.platform</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <applicationConfigurable parentId="tools" instance="dev.codecurator.jetbrains.CuratorConfigurable"
+                             id="dev.codecurator.jetbrains.settings" displayName="Curator"/>
+    <notificationGroup id="Curator" displayType="BALLOON"/>
+  </extensions>
+
+  <applicationListeners>
+    <listener class="dev.codecurator.jetbrains.CuratorOnSave"
+              topic="com.intellij.openapi.fileEditor.FileDocumentManagerListener"/>
+  </applicationListeners>
+
+  <actions>
+    <action id="Curator.CurateFile" class="dev.codecurator.jetbrains.CurateFileAction"
+            text="Curate File" description="Organise and clean this file with Curator">
+      <add-to-group group-id="CodeMenu" anchor="last"/>
+      <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+    </action>
+  </actions>
+</idea-plugin>

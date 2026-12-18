@@ -1,0 +1,7 @@
+[
+  {
+    "severity": "info",
+    "code": "unused-local",
+    "message": "removed unused `UNUSED`"
+  }
+]

@@ -1,0 +1,1 @@
+{ "clean": { "level": "aggressive", "rules": { "maxFileLines": { "max": 30 } } }, "allowNewFiles": true }

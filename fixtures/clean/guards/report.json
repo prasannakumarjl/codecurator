@@ -1,0 +1,17 @@
+[
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused import `Foo` from './foo'"
+  },
+  {
+    "severity": "info",
+    "code": "hardcoded-string",
+    "message": "1 hardcoded UI string: \"box\" (line 17); move them to translations"
+  },
+  {
+    "severity": "warning",
+    "code": "unused-import",
+    "message": "unused import `First`, `Second` from './commented' not removed: the import has comments inside"
+  }
+]

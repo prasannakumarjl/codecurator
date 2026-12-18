@@ -1,0 +1,45 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test --all
+      - name: WebAssembly build and playground test
+        run: |
+          cargo build -p curator_wasm --target wasm32-unknown-unknown --release
+          node --test packages/playground/test/*.test.mjs
+      - name: Prettier and ESLint plugins against the CLI
+        run: |
+          cargo build -p curator_cli --release
+          for p in prettier-plugin-curator eslint-plugin-curator; do
+            (cd packages/$p && npm pkg delete dependencies.codecurator && npm ci && CURATOR_BIN=$GITHUB_WORKSPACE/target/release/curator npm test)
+          done
+  bench:
+    # Performance gate (DESIGN §9): fails when a budget in bench/budgets.json is exceeded.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Corpus cache
+        uses: actions/cache@v4
+        with:
+          path: bench/corpus
+          key: bench-corpus-${{ hashFiles('bench/budgets.json') }}
+      - run: bench/fetch.sh
+      - run: cargo build --release -p curator_cli -p curator_bench
+      - run: target/release/curator_bench --curator target/release/curator --corpus-dir bench/corpus --json bench-results.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-results
+          path: bench-results.json

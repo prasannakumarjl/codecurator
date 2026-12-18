@@ -1,0 +1,12 @@
+[
+  {
+    "severity": "info",
+    "code": "hoist",
+    "message": "module: `fetchOne` (exported functions) kept above `debouncedFetch` (constants), which needs it first"
+  },
+  {
+    "severity": "info",
+    "code": "hoist",
+    "message": "module: `toLabel` (helpers) kept above `labels` (constants), which needs it first"
+  }
+]

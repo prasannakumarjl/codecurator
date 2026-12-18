@@ -1,0 +1,20 @@
+[
+  {
+    "severity": "info",
+    "code": "hoist",
+    "component": "SaveButton",
+    "message": "`[hint, setHint]` (state) kept above `theme` (routing), to keep effects and render-time calls in their original order"
+  },
+  {
+    "severity": "info",
+    "code": "hoist",
+    "component": "SaveButton",
+    "message": "`handlePress` (handlers) kept above `theme` (routing), to keep effects and render-time calls in their original order"
+  },
+  {
+    "severity": "info",
+    "code": "hoist",
+    "component": "SaveButton",
+    "message": "`onLongPress` (handlers) kept above `theme` (routing), to keep effects and render-time calls in their original order"
+  }
+]

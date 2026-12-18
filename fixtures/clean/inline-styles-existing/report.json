@@ -1,0 +1,17 @@
+[
+  {
+    "severity": "info",
+    "code": "unused-style",
+    "message": "removed unused styles `text` from `styles`"
+  },
+  {
+    "severity": "info",
+    "code": "inline-style",
+    "message": "moved 5 inline static styles to StyleSheet.create"
+  },
+  {
+    "severity": "info",
+    "code": "unused-local",
+    "message": "unused `header` kept: its value may run code"
+  }
+]

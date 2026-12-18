@@ -1,0 +1,7 @@
+[
+  {
+    "severity": "info",
+    "code": "hoist",
+    "message": "module: `describe('OrderRow', () => { it('shows …` (tests) kept above `mockTrack` (constants), to keep module-level side effects in their original order"
+  }
+]

@@ -1,0 +1,1 @@
+{ "clean": { "rules": { "hardcodedColors": { "level": "safe", "tokens": "theme/colors.ts" } } } }

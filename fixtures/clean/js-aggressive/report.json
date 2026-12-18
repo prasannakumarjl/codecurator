@@ -1,0 +1,17 @@
+[
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused `useMemo` from 'react'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused import `analytics` from './analytics'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused `b` from './letters'"
+  }
+]

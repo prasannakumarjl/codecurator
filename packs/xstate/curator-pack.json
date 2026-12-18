@@ -1,0 +1,7 @@
+{
+  "name": "xstate",
+  "description": "@xstate/react: machines and actors held by the component",
+  "sections": {
+    "state": ["useMachine", "useActor", "useActorRef", "useInterpret"]
+  }
+}

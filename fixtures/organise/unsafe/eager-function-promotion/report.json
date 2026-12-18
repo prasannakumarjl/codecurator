@@ -1,0 +1,14 @@
+[
+  {
+    "severity": "info",
+    "code": "hoist",
+    "component": "Cart",
+    "message": "`taxRate` (derived) kept above `[total, setTotal]` (state), which needs it first"
+  },
+  {
+    "severity": "info",
+    "code": "hoist",
+    "component": "Cart",
+    "message": "`computeTotal` (handlers) kept above `[total, setTotal]` (state), which needs it first"
+  }
+]

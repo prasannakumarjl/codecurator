@@ -1,0 +1,22 @@
+[
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused `unusedA` from '@/api'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused import `Unused` from './types'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "unused import `registerThing` from './register' kept: tsconfig keeps unused imports (verbatimModuleSyntax), so the module may be loaded for its side effects"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "unused import `AlsoUnused` from './types2' kept: tsconfig keeps unused imports (verbatimModuleSyntax), so the module may be loaded for its side effects"
+  }
+]

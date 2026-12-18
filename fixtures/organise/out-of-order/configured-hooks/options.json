@@ -1,0 +1,8 @@
+{
+  "sections": {
+    "routing": { "hooks": ["useAppTheme"] },
+    "store": { "match": "^use\\w+Store$" },
+    "handlers": { "hooks": ["usePreventDoubleTap", "useStableHandler"] }
+  },
+  "lazyCallbacks": ["useStableHandler"]
+}

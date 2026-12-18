@@ -1,0 +1,38 @@
+[package]
+name = "curator_core"
+description = "Curator core: parse, classify, safely reorder."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[features]
+default = ["native-packs"]
+# Flutter, SwiftUI and Compose packs (tree-sitter grammars, C code): off for the wasm playground.
+native-packs = ["dep:tree-sitter", "dep:tree-sitter-dart", "dep:tree-sitter-kotlin-ng", "dep:tree-sitter-swift", "dep:tree-sitter-go", "dep:tree-sitter-java", "dep:tree-sitter-python"]
+
+[dependencies]
+oxc_allocator.workspace = true
+oxc_ast.workspace = true
+oxc_ast_visit.workspace = true
+oxc_parser.workspace = true
+oxc_semantic.workspace = true
+oxc_span.workspace = true
+oxc_syntax.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+globset.workspace = true
+jsonc-parser.workspace = true
+regex.workspace = true
+tree-sitter = { workspace = true, optional = true }
+tree-sitter-dart = { workspace = true, optional = true }
+tree-sitter-kotlin-ng = { workspace = true, optional = true }
+tree-sitter-swift = { workspace = true, optional = true }
+tree-sitter-go = { workspace = true, optional = true }
+tree-sitter-java = { workspace = true, optional = true }
+tree-sitter-python = { workspace = true, optional = true }
+
+[dev-dependencies]
+similar.workspace = true

@@ -1,0 +1,17 @@
+[
+  {
+    "severity": "info",
+    "code": "console",
+    "message": "removed `console.log(…)`"
+  },
+  {
+    "severity": "info",
+    "code": "console",
+    "message": "removed `debugger`"
+  },
+  {
+    "severity": "warning",
+    "code": "console",
+    "message": "`console.log(…)` kept: its arguments may run code"
+  }
+]

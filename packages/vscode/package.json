@@ -1,0 +1,85 @@
+{
+  "name": "curator",
+  "displayName": "Curator – organise, clean & document code",
+  "description": "Prettier formats your code. Curator curates it: one standard layout for every file, unused code removed, notes for each symbol. Needs the curator CLI (npm i -D codecurator).",
+  "version": "0.1.0",
+  "publisher": "codecurator",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Formatters",
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "react",
+    "react-native",
+    "organise",
+    "clean code",
+    "notes"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:javascript",
+    "onLanguage:javascriptreact",
+    "onLanguage:typescript",
+    "onLanguage:typescriptreact"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "curator.organise",
+        "title": "Curator: Organise and Clean This File"
+      },
+      {
+        "command": "curator.why",
+        "title": "Curator: Show Notes for This File"
+      },
+      {
+        "command": "curator.restart",
+        "title": "Curator: Restart Language Server"
+      }
+    ],
+    "configuration": {
+      "title": "Curator",
+      "properties": {
+        "curator.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run the Curator language server."
+        },
+        "curator.path": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the `curator` binary (default: `curator` on PATH)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "bundle": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --outfile=dist/extension.js --minify",
+    "test": "npm run compile && node --test out/test/*.test.js",
+    "package": "npm run bundle && vsce package --no-dependencies -o curator.vsix"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.90.0",
+    "esbuild": "^0.25.12",
+    "typescript": "^5.6.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prasannakumarjl/codecurator.git",
+    "directory": "packages/vscode"
+  },
+  "homepage": "https://github.com/prasannakumarjl/codecurator#readme",
+  "bugs": {
+    "url": "https://github.com/prasannakumarjl/codecurator/issues"
+  }
+}

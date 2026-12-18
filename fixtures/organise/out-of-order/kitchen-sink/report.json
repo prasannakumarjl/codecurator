@@ -1,0 +1,8 @@
+[
+  {
+    "severity": "info",
+    "code": "hoist",
+    "component": "OrderDetails",
+    "message": "`maxQty` (derived) kept above `[quantityLimit]` (state), which needs it first"
+  }
+]

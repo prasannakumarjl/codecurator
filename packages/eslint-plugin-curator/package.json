@@ -1,0 +1,43 @@
+{
+  "name": "eslint-plugin-curator",
+  "version": "0.1.0",
+  "description": "ESLint plugin for Curator: report files that are not organised and cleaned, and fix them with --fix.",
+  "type": "module",
+  "main": "index.js",
+  "exports": "./index.js",
+  "files": [
+    "index.js"
+  ],
+  "keywords": [
+    "eslint",
+    "eslintplugin",
+    "react",
+    "react-native",
+    "curator"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "eslint": ">=9.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.30.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prasannakumarjl/codecurator.git",
+    "directory": "packages/eslint-plugin-curator"
+  },
+  "homepage": "https://github.com/prasannakumarjl/codecurator#readme",
+  "bugs": {
+    "url": "https://github.com/prasannakumarjl/codecurator/issues"
+  },
+  "dependencies": {
+    "codecurator": "0.1.0"
+  }
+}

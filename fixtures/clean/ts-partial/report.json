@@ -1,0 +1,27 @@
+[
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused `useMemo` from 'react'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused `TextStyle` from 'react-native'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused `parseDate` from '@/lib/format'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused `Assets` from '../assets'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused `Customer` from './types'"
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "name": "tanstack-router",
+  "description": "TanStack Router: route state and loader data",
+  "sections": {
+    "routing": ["useSearch", "useMatch", "useMatchRoute", "useRouterState", "useBlocker", "useCanGoBack"],
+    "data": ["useLoaderData", "useLoaderDeps", "useRouteContext"]
+  }
+}

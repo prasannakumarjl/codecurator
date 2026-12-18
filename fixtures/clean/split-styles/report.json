@@ -1,0 +1,32 @@
+[
+  {
+    "severity": "info",
+    "code": "file-too-large",
+    "message": "moved styles to input.styles.ts"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused `StyleSheet` from 'react-native'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused import `colors` from '../theme/colors'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused import `spacing as space` from '../theme/spacing'"
+  },
+  {
+    "severity": "warning",
+    "code": "hardcoded-string",
+    "message": "1 hardcoded UI string: \"Order\" (line 19); move them to translations"
+  },
+  {
+    "severity": "warning",
+    "code": "file-too-large",
+    "message": "36 lines (max 30); split: renderHeader, renderTotal (11 lines) → subcomponents"
+  }
+]

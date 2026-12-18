@@ -1,0 +1,73 @@
+name: Curator
+description: 'Check that files are organised and clean, with annotations on the pull request.'
+branding:
+  icon: check-square
+  color: green
+inputs:
+  command:
+    description: "`check` (default: fail on files Curator would change and on warnings) or `report`."
+    default: check
+  paths:
+    description: 'Files or folders, space-separated (default: the whole repository).'
+    default: ""
+  changed-only:
+    description: 'On pull requests, only files changed against the base branch (needs `fetch-depth: 0`).'
+    default: "true"
+  args:
+    description: 'Extra arguments, e.g. `--level report` or `--config curator.config.json`.'
+    default: ""
+  curator-path:
+    description: 'A `curator` binary to use instead of building one from this action''s source.'
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Install curator
+      shell: bash
+      env:
+        CURATOR_PATH: ${{ inputs.curator-path }}
+        ACTION_PATH: ${{ github.action_path }}
+        ACTION_REF: ${{ github.action_ref }}
+      run: |
+        if [ -n "$CURATOR_PATH" ]; then
+          echo "CURATOR_BIN=$CURATOR_PATH" >> "$GITHUB_ENV"
+        elif command -v curator >/dev/null 2>&1; then
+          echo "CURATOR_BIN=$(command -v curator)" >> "$GITHUB_ENV"
+        elif [[ "$ACTION_REF" =~ ^v[0-9] ]] && [ "$RUNNER_OS" = Linux ] && [ "$RUNNER_ARCH" = X64 ] \
+          && curl -fsSL "https://github.com/prasannakumarjl/codecurator/releases/download/$ACTION_REF/curator-$ACTION_REF-x86_64-unknown-linux-musl.tar.gz" \
+             | tar xz -C "$RUNNER_TEMP"; then
+          # A tagged version of this action uses that release's prebuilt binary.
+          echo "CURATOR_BIN=$RUNNER_TEMP/curator-$ACTION_REF-x86_64-unknown-linux-musl/curator" >> "$GITHUB_ENV"
+        else
+          cargo install --locked --quiet --root "$RUNNER_TEMP/curator" --path "$ACTION_PATH/crates/curator_cli"
+          echo "CURATOR_BIN=$RUNNER_TEMP/curator/bin/curator" >> "$GITHUB_ENV"
+        fi
+    - name: Run curator
+      shell: bash
+      env:
+        COMMAND: ${{ inputs.command }}
+        PATHS: ${{ inputs.paths }}
+        CHANGED_ONLY: ${{ inputs.changed-only }}
+        ARGS: ${{ inputs.args }}
+      run: |
+        set -f  # paths and args are split on spaces, never globbed
+        case "$COMMAND" in
+          check)
+            set -- check --format github
+            if [ "$CHANGED_ONLY" = "true" ] && [ -n "$GITHUB_BASE_REF" ]; then
+              git fetch --no-tags --quiet origin "$GITHUB_BASE_REF" || true
+              set -- "$@" --changed --base "origin/$GITHUB_BASE_REF"
+            else
+              set -- "$@" --all
+            fi
+            ;;
+          report)
+            set -- report --no-history
+            ;;
+          *)
+            echo "::error title=curator action::unknown command '$COMMAND' (use check or report)"
+            exit 2
+            ;;
+        esac
+        # shellcheck disable=SC2086
+        "$CURATOR_BIN" "$@" $ARGS $PATHS

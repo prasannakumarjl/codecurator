@@ -1,0 +1,12 @@
+[
+  {
+    "severity": "info",
+    "code": "inline-style",
+    "message": "moved 2 inline static styles to StyleSheet.create"
+  },
+  {
+    "severity": "info",
+    "code": "hardcoded-string",
+    "message": "1 hardcoded UI string: \"Nothing here\" (line 7); move them to translations"
+  }
+]

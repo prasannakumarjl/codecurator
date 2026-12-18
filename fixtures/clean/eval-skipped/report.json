@@ -1,0 +1,7 @@
+[
+  {
+    "severity": "info",
+    "code": "clean-skipped",
+    "message": "not cleaned: the file calls eval, which can use any name"
+  }
+]

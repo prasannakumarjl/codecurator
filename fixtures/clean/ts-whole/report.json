@@ -1,0 +1,22 @@
+[
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused import `unusedHelper` from './helpers'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused import `cycleThing` from './cycle'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused import `lodash` from 'lodash'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused import `Unused` from './unused'"
+  }
+]

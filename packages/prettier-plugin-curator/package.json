@@ -1,0 +1,43 @@
+{
+  "name": "prettier-plugin-curator",
+  "version": "0.1.0",
+  "description": "Prettier plugin for Curator: organise and clean React / React Native files while Prettier formats them.",
+  "type": "module",
+  "main": "index.js",
+  "exports": "./index.js",
+  "files": [
+    "index.js"
+  ],
+  "keywords": [
+    "prettier",
+    "plugin",
+    "react",
+    "react-native",
+    "curator"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "prettier": "^3.0.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prasannakumarjl/codecurator.git",
+    "directory": "packages/prettier-plugin-curator"
+  },
+  "homepage": "https://github.com/prasannakumarjl/codecurator#readme",
+  "bugs": {
+    "url": "https://github.com/prasannakumarjl/codecurator/issues"
+  },
+  "dependencies": {
+    "codecurator": "0.1.0"
+  }
+}

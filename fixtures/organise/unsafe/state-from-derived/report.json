@@ -1,0 +1,8 @@
+[
+  {
+    "severity": "info",
+    "code": "hoist",
+    "component": "Greeting",
+    "message": "`fullName` (derived) kept above `[name, setName]` (state), which needs it first"
+  }
+]

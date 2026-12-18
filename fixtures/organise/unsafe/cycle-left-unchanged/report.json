@@ -1,0 +1,8 @@
+[
+  {
+    "severity": "warning",
+    "code": "cycle",
+    "component": "Live",
+    "message": "left unchanged: statements depend on each other in a cycle (usePolling ↔ { refetch })"
+  }
+]

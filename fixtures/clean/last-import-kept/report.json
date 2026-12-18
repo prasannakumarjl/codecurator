@@ -1,0 +1,7 @@
+[
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "unused import `unused` from './x' kept: it is the file's last import or export, and removing it would make the file a script"
+  }
+]

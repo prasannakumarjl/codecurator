@@ -1,0 +1,7 @@
+[
+  {
+    "severity": "info",
+    "code": "hardcoded-string",
+    "message": "1 hardcoded UI string: \"Hi\" (line 4); move them to translations"
+  }
+]

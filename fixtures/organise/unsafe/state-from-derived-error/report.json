@@ -1,0 +1,8 @@
+[
+  {
+    "severity": "error",
+    "code": "unsafe-move",
+    "component": "Greeting",
+    "message": "left unchanged: `fullName` (derived) kept above `[name, setName]` (state), which needs it first"
+  }
+]

@@ -1,0 +1,42 @@
+[workspace]
+resolver = "3"
+members = ["crates/curator_core", "crates/curator_cli", "crates/curator_bench", "crates/curator_wasm"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+license = "MIT"
+repository = "https://github.com/prasannakumarjl/codecurator"
+
+[workspace.dependencies]
+curator_core = { path = "crates/curator_core", default-features = false }
+oxc_allocator = "=0.163.0"
+oxc_ast = "=0.163.0"
+oxc_ast_visit = "=0.163.0"
+oxc_parser = "=0.163.0"
+oxc_semantic = "=0.163.0"
+oxc_span = "=0.163.0"
+oxc_syntax = "=0.163.0"
+anyhow = "1"
+globset = "0.4"
+jsonc-parser = { version = "0.34", features = ["serde"] }
+regex = "1"
+clap = { version = "4.6", features = ["derive"] }
+ignore = "0.4"
+rayon = "1.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+similar = "3"
+tree-sitter = "0.25"
+tree-sitter-dart = "0.3"
+tree-sitter-kotlin-ng = "1.1"
+tree-sitter-swift = "0.7"
+tree-sitter-go = "0.25"
+tree-sitter-java = "0.23"
+tree-sitter-python = "0.25"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

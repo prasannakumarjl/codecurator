@@ -1,0 +1,18 @@
+{
+  "name": "curator-pack-xstate",
+  "license": "MIT",
+  "version": "0.1.0",
+  "description": "Curator pack: @xstate/react: machines and actors held by the component",
+  "files": [
+    "curator-pack.json"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prasannakumarjl/codecurator.git",
+    "directory": "packs/xstate"
+  },
+  "homepage": "https://github.com/prasannakumarjl/codecurator#readme",
+  "bugs": {
+    "url": "https://github.com/prasannakumarjl/codecurator/issues"
+  }
+}

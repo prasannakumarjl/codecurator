@@ -1,0 +1,22 @@
+[
+  {
+    "severity": "info",
+    "code": "unused-prop",
+    "message": "Poller: props `label` are never used"
+  },
+  {
+    "severity": "info",
+    "code": "magic-timer",
+    "message": "`setInterval` uses a bare 30000 ms: name it (e.g. `const REFRESH_MS = 30000`)"
+  },
+  {
+    "severity": "info",
+    "code": "lint-suppression",
+    "message": "line 1: `eslint-disable-next-line` has no reason"
+  },
+  {
+    "severity": "info",
+    "code": "lint-suppression",
+    "message": "line 6: `@ts-ignore` has no reason"
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "severity": "info",
+    "code": "unused-local",
+    "message": "removed unused `UNUSED_LIMIT`"
+  },
+  {
+    "severity": "info",
+    "code": "unused-local",
+    "message": "removed unused function `unusedHelper`"
+  },
+  {
+    "severity": "info",
+    "code": "unused-state",
+    "message": "removed unused `[open, setOpen]` (useState)"
+  },
+  {
+    "severity": "info",
+    "code": "unused-local",
+    "message": "removed unused `label`, kept its call"
+  },
+  {
+    "severity": "info",
+    "code": "unused-local",
+    "message": "removed unused `shown`"
+  },
+  {
+    "severity": "info",
+    "code": "unused-local",
+    "message": "removed unused `id`, kept its call"
+  },
+  {
+    "severity": "info",
+    "code": "empty-effect",
+    "message": "removed empty `useEffect`"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused import `useEffect`, `useState` from 'react'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-hook-result",
+    "message": "`user` from useSelector is never used (removing it changes re-renders or fetching)"
+  }
+]

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curator playground</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --panel: #ffffff; --ink: #1d1b19; --muted: #6b665f; --line: #e6e2dc;
+    --add: #e7f5ea; --add-ink: #1e6b34; --del: #fbeaea; --del-ink: #9b2c2c; --accent: #2f5bd3;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161514; --panel: #1f1e1c; --ink: #ece8e2; --muted: #a39d94; --line: #34312d;
+      --add: #17301f; --add-ink: #8fd6a2; --del: #3a1d1d; --del-ink: #f0a0a0; --accent: #8ea8ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+  header { padding: 20px 24px 8px; }
+  h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 8px 24px 16px; }
+  .bar label { color: var(--muted); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  input, select, button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; }
+  input#path { font-family: var(--mono); font-size: 13px; width: 220px; }
+  button { cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #status { color: var(--muted); font-size: 13px; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 24px 24px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; min-height: 0; }
+  section h2 { margin: 0; padding: 8px 12px; font-size: 13px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
+  .tabs button { border: 0; padding: 0 6px; background: none; color: var(--muted); font-size: 13px; }
+  .tabs button[aria-selected="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  textarea, pre { margin: 0; flex: 1; min-height: 480px; padding: 12px; border: 0; background: transparent; color: inherit; font: 13px/1.55 var(--mono); tab-size: 2; overflow: auto; white-space: pre; resize: none; outline: none; }
+  pre .add { background: var(--add); color: var(--add-ink); display: block; }
+  pre .del { background: var(--del); color: var(--del-ink); display: block; }
+  #findings { list-style: none; margin: 0; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 13px; max-height: 160px; overflow: auto; }
+  #findings li { padding: 2px 0; }
+  #findings .sev { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-right: 6px; }
+  #findings .warning .sev, #findings .error .sev { color: var(--del-ink); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Curator playground</h1>
+  <p>Paste a React or React Native file. Curator puts it in the standard layout and removes unused code, in your browser.</p>
+</header>
+<div class="bar">
+  <label>File <input id="path" value="src/OrderList.tsx" spellcheck="false"></label>
+  <label>Do
+    <select id="passes">
+      <option value="all">clean + organise</option>
+      <option value="organise">organise only</option>
+      <option value="clean">clean only</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="stylesBefore"> styles above components</label>
+  <button id="example">Load example</button>
+  <span id="status">Loading…</span>
+</div>
+<main>
+  <section>
+    <h2>Your code</h2>
+    <textarea id="input" spellcheck="false" aria-label="Your code"></textarea>
+  </section>
+  <section>
+    <h2><span>Curated</span>
+      <span class="tabs" role="tablist">
+        <button role="tab" data-view="result" aria-selected="true">Result</button>
+        <button role="tab" data-view="diff" aria-selected="false">Diff</button>
+        <button role="tab" data-view="outline" aria-selected="false">Outline</button>
+      </span>
+    </h2>
+    <pre id="output" aria-live="polite"></pre>
+    <ul id="findings"></ul>
+  </section>
+</main>
+<script type="module">
+  import { loadCurator, diffLines } from './curator.js';
+
+  const EXAMPLE = `import {useNavigation} from '@react-navigation/native';
+import React, {useEffect, useState} from 'react';
+import {FlatList, Pressable, StyleSheet, Text} from 'react-native';
+import {useDispatch, useSelector} from 'react-redux';
+import {formatPrice} from '../utils/money';
+import {logEvent} from '../utils/analytics';
+
+const styles = StyleSheet.create({
+  row: {padding: 12},
+  unused: {margin: 4},
+});
+
+export function OrderList({storeId}: {storeId: string}) {
+  const onPress = (id: string) => navigation.navigate('Order', {id});
+  const [refreshing, setRefreshing] = useState(false);
+  useEffect(() => {
+    dispatch(loadOrders(storeId));
+  }, [storeId]);
+  const orders = useSelector(selectOrders);
+  const navigation = useNavigation();
+  const dispatch = useDispatch();
+  const renderItem = ({item}) => (
+    <Pressable style={styles.row} onPress={() => onPress(item.id)}>
+      <Text>{formatPrice(item.total)}</Text>
+    </Pressable>
+  );
+  const total = orders.length;
+  return <FlatList data={orders} renderItem={renderItem} refreshing={refreshing} />;
+}
+
+const PAGE_SIZE = 20;
+`;
+
+  const $ = (id) => document.getElementById(id);
+  const input = $('input');
+  const output = $('output');
+  const status = $('status');
+  let view = 'result';
+  let last = null;
+  let curator = null;
+
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+
+  function show() {
+    if (!last) return;
+    if (last.error) { output.textContent = last.error; return; }
+    if (view === 'result') output.textContent = last.output;
+    if (view === 'outline') output.textContent = last.outline ?? 'No outline (not JS/TS, or it does not parse).';
+    if (view === 'diff') {
+      output.innerHTML = last.changed
+        ? diffLines(input.value, last.output)
+            .map((d) => d.op === ' ' ? esc('  ' + d.line) + '\n' : `<span class="${d.op === '+' ? 'add' : 'del'}">${esc(d.op + ' ' + d.line)}</span>`)
+            .join('')
+        : 'Already in order: nothing to change.';
+    }
+    const list = $('findings');
+    list.innerHTML = '';
+    for (const f of last.findings ?? []) {
+      const li = document.createElement('li');
+      li.className = f.severity;
+      li.innerHTML = `<span class="sev">${esc(f.severity)}</span>${f.component ? esc(f.component) + ': ' : ''}${esc(f.message)}`;
+      list.append(li);
+    }
+  }
+
+  function update() {
+    if (!curator) return;
+    const t0 = performance.now();
+    last = curator.run({
+      path: $('path').value || 'file.tsx',
+      source: input.value,
+      passes: $('passes').value,
+      settings: $('stylesBefore').checked ? { organise: { module: { styles: 'before' } } } : undefined,
+    });
+    const ms = (performance.now() - t0).toFixed(1);
+    status.textContent = last.error ? 'Error' : `${last.changed ? 'Curated' : 'Already in order'} in ${ms} ms${last.kind ? ` · ${last.kind} file` : ''}`;
+    show();
+  }
+
+  let timer;
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(update, 150); });
+  for (const id of ['path', 'passes', 'stylesBefore']) $(id).addEventListener('change', update);
+  $('example').addEventListener('click', () => { input.value = EXAMPLE; update(); });
+  for (const tab of document.querySelectorAll('[role=tab]')) {
+    tab.addEventListener('click', () => {
+      view = tab.dataset.view;
+      for (const t of document.querySelectorAll('[role=tab]')) t.setAttribute('aria-selected', String(t === tab));
+      show();
+    });
+  }
+
+  input.value = EXAMPLE;
+  loadCurator(fetch('./curator.wasm'))
+    .then((c) => { curator = c; update(); })
+    .catch((e) => { status.textContent = `Could not load curator.wasm (${e.message}). Run npm run build.`; });
+</script>
+</body>
+</html>

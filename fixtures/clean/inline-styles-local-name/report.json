@@ -1,0 +1,7 @@
+[
+  {
+    "severity": "info",
+    "code": "inline-style",
+    "message": "1 inline static style left inline: `styles` is also a local name"
+  }
+]

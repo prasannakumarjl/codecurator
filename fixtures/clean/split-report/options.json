@@ -1,0 +1,1 @@
+{ "clean": { "rules": { "maxFileLines": { "level": "report", "max": 30 } } }, "allowNewFiles": true }

@@ -1,0 +1,12 @@
+[
+  {
+    "severity": "warning",
+    "code": "hardcoded-color",
+    "message": "6 colour literals match theme tokens: #1e88e5 → colors.primary (line 6) and 5 more"
+  },
+  {
+    "severity": "warning",
+    "code": "hardcoded-color",
+    "message": "1 colour literal not in the theme: #ff7043 (line 11)"
+  }
+]

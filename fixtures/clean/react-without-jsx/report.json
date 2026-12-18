@@ -1,0 +1,7 @@
+[
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused `React` from 'react'"
+  }
+]

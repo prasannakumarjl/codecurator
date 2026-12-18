@@ -1,0 +1,12 @@
+[
+  {
+    "severity": "info",
+    "code": "hardcoded-string",
+    "message": "1 hardcoded UI string: \"Order\" (line 20); move them to translations"
+  },
+  {
+    "severity": "warning",
+    "code": "file-too-large",
+    "message": "55 lines (max 30); split: styles (16 lines) → input.styles.ts; renderHeader, renderTotal (11 lines) → subcomponents"
+  }
+]

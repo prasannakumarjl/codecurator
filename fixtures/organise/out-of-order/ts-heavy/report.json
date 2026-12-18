@@ -1,0 +1,8 @@
+[
+  {
+    "severity": "info",
+    "code": "hoist",
+    "component": "DataTable",
+    "message": "`[sortKey, setSortKey]` (state) kept above `{ data }` (data), which needs it first"
+  }
+]

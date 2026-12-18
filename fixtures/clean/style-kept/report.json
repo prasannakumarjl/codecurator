@@ -1,0 +1,17 @@
+[
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused `b` from './x'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused `d` from './y'"
+  },
+  {
+    "severity": "info",
+    "code": "unused-import",
+    "message": "removed unused `f` from './z'"
+  }
+]

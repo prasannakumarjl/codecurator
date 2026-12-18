@@ -1,0 +1,12 @@
+[
+  {
+    "severity": "info",
+    "code": "hardcoded-color",
+    "message": "replaced 6 colour literals with theme tokens"
+  },
+  {
+    "severity": "warning",
+    "code": "hardcoded-color",
+    "message": "1 colour literal not in the theme: #ff7043 (line 12)"
+  }
+]

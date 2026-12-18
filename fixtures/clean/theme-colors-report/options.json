@@ -1,0 +1,1 @@
+{ "clean": { "rules": { "inlineStyles": "off", "hardcodedColors": { "level": "report", "tokens": "theme/colors.ts" } } } }

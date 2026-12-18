@@ -1,0 +1,29 @@
+{
+  "corpus": [
+    {
+      "name": "bluesky",
+      "repo": "https://github.com/bluesky-social/social-app.git",
+      "commit": "3a8e0c8ebc98eb55e06f01a00e8d636a736203d5",
+      "path": "src"
+    },
+    {
+      "name": "mattermost",
+      "repo": "https://github.com/mattermost/mattermost-mobile.git",
+      "commit": "60908a610f5d35047e35994a89146b55e326d159",
+      "path": "app"
+    },
+    {
+      "name": "dub",
+      "repo": "https://github.com/dubinc/dub.git",
+      "commit": "d491d094ff6d0285916338ce9df27a21690df4e8",
+      "path": "apps/web"
+    }
+  ],
+  "budgetsMs": {
+    "wholeRepo": 1000,
+    "changed": 100,
+    "fileP99": 10
+  },
+  "runs": 5,
+  "changedFiles": 10
+}

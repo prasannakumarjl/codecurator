@@ -1,0 +1,22 @@
+[
+  {
+    "severity": "info",
+    "code": "empty-handler",
+    "message": "line 5: `onCancel` does nothing (remove it, or say why it is empty)"
+  },
+  {
+    "severity": "info",
+    "code": "empty-handler",
+    "message": "line 6: `handleHelp` does nothing (remove it, or say why it is empty)"
+  },
+  {
+    "severity": "info",
+    "code": "empty-handler",
+    "message": "line 17: `onPress` does nothing (remove it, or say why it is empty)"
+  },
+  {
+    "severity": "info",
+    "code": "hardcoded-string",
+    "message": "4 hardcoded UI strings: \"Order total\" (line 12) and 3 more; move them to translations"
+  }
+]

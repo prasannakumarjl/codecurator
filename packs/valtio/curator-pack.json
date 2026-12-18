@@ -1,0 +1,7 @@
+{
+  "name": "valtio",
+  "description": "Valtio: snapshots of global proxy state",
+  "sections": {
+    "store": ["useSnapshot", "useProxy"]
+  }
+}

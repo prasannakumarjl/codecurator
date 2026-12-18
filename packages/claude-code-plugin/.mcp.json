@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "curator": { "command": "curator", "args": ["mcp"] }
+  }
+}

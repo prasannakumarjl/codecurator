@@ -1,0 +1,7 @@
+{
+  "name": "mobx",
+  "description": "mobx-react-lite: local observable state",
+  "sections": {
+    "state": ["useLocalObservable", "useLocalStore"]
+  }
+}
