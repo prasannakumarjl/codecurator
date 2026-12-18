@@ -55,7 +55,7 @@
   ];
   const COLOR = { imports: "#64748B", store: "#8B5CF6", state: "#22D3EE", derived: "#F59E0B", effects: "#A78BFA", handlers: "#22D3EE", render: "#F8FAFC" };
   const LINE = 22, TOP = 16;
-  const T = { loop: 6400, run: 1100, strike: 1100, fadeOut: 1600, move: 2000, moveLen: 1100, labels: 3500, done: 3500, end: 5900 };
+  const T = { loop: 6400, run: 1100, strike: 1100, fadeOut: 1600, move: 2000, moveLen: 1100, labels: 3500, done: 3500, end: 5900, shown: 300 };
 
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function paint(s) {
@@ -140,10 +140,10 @@
     let start = null, visible = false, raf = 0;
     const tick = (now) => {
       if (start === null) start = now;
-      render(now - start);
+      render(now - start + T.shown);
       raf = visible ? requestAnimationFrame(tick) : 0;
     };
-    render(0);
+    render(T.shown); // start past the loop's fade-in, so the code shows before the animation runs
     new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible && !raf) { start = null; raf = requestAnimationFrame(tick); }

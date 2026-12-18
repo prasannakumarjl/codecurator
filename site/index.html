@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>curator: No more chaos.</title>
-<meta name="description" content="Curator is a fast, safe codebase organiser. It standardises source-file structure, removes unused code, and keeps notes and TODOs connected to your code. Free and open source.">
+<meta name="description" content="Curator puts every file in one predictable order, removes unused code and gives AI agents a map. Install in one line for React, React Native, Vue, Svelte, Angular, Flutter, SwiftUI, Kotlin, Python, Java and Go. Free and open source.">
 <meta name="theme-color" content="#05070D">
 <meta property="og:title" content="curator: No more chaos.">
 <meta property="og:description" content="A codebase humans and AI can navigate. Organise. Clean. Curate.">
-<meta property="og:image" content="social-card.png">
+<meta property="og:image" content="https://prasannakumarjl.github.io/codecurator/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -22,293 +22,311 @@
   @font-face { font-family: Inter; font-weight: 800; font-display: swap; src: url(fonts/Inter-ExtraBold.woff2) format("woff2"); }
   :root {
     color-scheme: dark;
-    --ink: #05070D; --ink-2: #0A0E18; --panel: #0C1220; --line: #1E293B; --line-2: #2A3650;
+    --ink: #05070D; --ink-2: #0A0E18; --panel: #0C1220; --panel-2: #101829; --line: #1E293B; --line-2: #2A3650;
     --canvas: #F8FAFC; --muted: #94A3B8; --dim: #64748B;
-    --violet: #8B5CF6; --violet-soft: #A78BFA; --cyan: #22D3EE; --amber: #F59E0B;
+    --violet: #8B5CF6; --violet-soft: #A78BFA; --cyan: #22D3EE; --amber: #F59E0B; --green: #86EFAC;
     --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
-  html { background: var(--ink); }
-  body { margin: 0; color: var(--canvas); font: 17px/1.6 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  html { background: var(--ink); scroll-behavior: smooth; scroll-padding-top: 80px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; overflow-x: hidden; color: var(--canvas); font: 16px/1.6 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+    background:
+      linear-gradient(rgba(148,163,184,.07) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px) 0 0 / 48px 48px, var(--ink); }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -2;
+    background: radial-gradient(ellipse 90% 70% at 50% 0%, transparent 0%, var(--ink) 78%); }
   a { color: inherit; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
   code, pre { font-family: var(--mono); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  :focus-visible { outline: 2px solid var(--violet-soft); outline-offset: 2px; }
 
   /* nav */
-  nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-  nav .brand { display: flex; align-items: center; text-decoration: none; }
-  nav .brand svg { height: 30px; width: auto; }
-  nav ul { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; font-size: 15px; }
-  nav ul a { color: var(--muted); text-decoration: none; }
-  nav ul a:hover { color: var(--canvas); }
+  .top { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: rgba(5,7,13,.72); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  .top.scrolled { border-bottom-color: var(--line); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; text-decoration: none; }
+  .brand svg { height: 26px; width: auto; }
+  .top nav { display: flex; align-items: center; gap: 26px; font-size: 14.5px; }
+  .top nav a { color: var(--muted); text-decoration: none; }
+  .top nav a:hover { color: var(--canvas); }
+  .top nav a.cta { color: #fff; background: var(--violet); padding: 8px 14px; border-radius: 8px; font-weight: 600; }
+  .top nav a.cta:hover { background: #7C3AED; }
+  @media (max-width: 640px) { .top nav a.hide-sm { display: none; } }
 
   /* hero */
-  .hero { position: relative; padding: 88px 0 72px; overflow: hidden; isolation: isolate; }
-  .hero .mark { position: absolute; right: max(24px, calc((100vw - 1120px) / 2 + 24px)); top: 120px; width: 340px; height: 340px; opacity: .95; }
-  @media (max-width: 1100px) { .hero .mark { display: none; } }
-  .hero::before, .hero::after { content: ""; position: absolute; width: 560px; height: 560px; border-radius: 50%; filter: blur(120px); opacity: .22; z-index: -1; }
-  .hero::before { background: var(--violet); top: -260px; left: -220px; }
-  .hero::after { background: var(--cyan); top: -300px; right: -260px; opacity: .14; }
-  .eyebrow { font: 600 13px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--violet-soft); margin: 0 0 22px; }
-  h1 { font-size: clamp(48px, 8vw, 92px); line-height: 1; letter-spacing: -.035em; font-weight: 800; margin: 0; }
-  .sub { font-size: clamp(22px, 3vw, 30px); font-weight: 600; color: var(--cyan); letter-spacing: -.01em; margin: 18px 0 0; }
-  .lede { max-width: 640px; color: var(--muted); font-size: 19px; margin: 26px 0 0; }
-  .lede strong { color: var(--canvas); font-weight: 600; }
-  .ctas { display: flex; flex-wrap: wrap; gap: 14px; margin: 36px 0 0; }
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 10px; font-weight: 600; font-size: 16px; text-decoration: none; border: 1px solid var(--line-2); }
+  .hero { position: relative; text-align: center; padding: 44px 0 28px; isolation: isolate; overflow-x: clip; }
+  .hero::before, .hero::after { content: ""; position: absolute; width: 620px; height: 620px; border-radius: 50%; filter: blur(130px); z-index: -1; pointer-events: none; }
+  .hero::before { background: var(--violet); opacity: .2; top: -320px; left: calc(50% - 760px); }
+  .hero::after { background: var(--cyan); opacity: .12; top: -340px; left: calc(50% + 120px); }
+  .badge { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 8px; border: 1px solid var(--line-2); border-radius: 99px;
+    background: rgba(12,18,32,.7); font-size: 13px; color: var(--muted); text-decoration: none; }
+  .badge b { font: 600 11.5px var(--mono); color: var(--violet-soft); background: #22164A; padding: 3px 8px; border-radius: 99px; }
+  .badge:hover { border-color: var(--dim); color: var(--canvas); }
+  h1 { font-size: clamp(42px, 7.4vw, 80px); line-height: 1; letter-spacing: -.04em; font-weight: 800; margin: 22px 0 0; }
+  .sub { font-size: clamp(19px, 2.4vw, 24px); font-weight: 600; color: var(--cyan); letter-spacing: -.01em; margin: 14px 0 0; }
+  .lede { max-width: 760px; margin: 14px auto 0; color: var(--muted); font-size: 17.5px; }
+
+  /* installer */
+  .installer { position: relative; max-width: 900px; margin: 30px auto 0; text-align: left; border-radius: 18px; padding: 1px;
+    background: linear-gradient(135deg, rgba(139,92,246,.7), rgba(34,211,238,.35) 45%, rgba(245,158,11,.35));
+    box-shadow: 0 40px 120px -40px rgba(139,92,246,.45); }
+  .installer-in { background: linear-gradient(180deg, #0D1425, #0A0F1C); border-radius: 17px; padding: 26px 28px 28px; }
+  @media (max-width: 560px) { .installer-in { padding: 20px 16px 22px; } }
+  .pick { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px 16px; align-items: start; }
+  .pick + .pick { margin-top: 14px; }
+  @media (max-width: 720px) { .pick { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+  .pick > span { font: 600 12px/34px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--dim); }
+  @media (max-width: 720px) { .pick > span { line-height: 1.4; } }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font: 500 14px Inter, sans-serif; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 99px;
+    padding: 6px 13px; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
+  .chip:hover { color: var(--canvas); border-color: var(--line-2); }
+  .chip[aria-pressed="true"] { color: #fff; background: #241A4D; border-color: var(--violet); }
+  .steps { list-style: none; margin: 24px 0 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: grid; gap: 22px; counter-reset: step; }
+  .step { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 14px; counter-increment: step; }
+  @media (max-width: 560px) { .step { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+  .step::before { content: counter(step); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    font: 700 13px Inter, sans-serif; color: var(--canvas); background: var(--panel-2); border: 1px solid var(--line-2); }
+  .step h3 { margin: 2px 0 4px; font-size: 16.5px; letter-spacing: -.01em; }
+  .step p { margin: 0 0 10px; color: var(--muted); font-size: 14.5px; }
+  .step p code { font-size: 13px; color: var(--canvas); }
+  .tabs { display: flex; gap: 4px; margin: 0 0 8px; flex-wrap: wrap; }
+  .tab { font: 600 12.5px Inter, sans-serif; color: var(--dim); background: none; border: 0; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  .tab:hover { color: var(--canvas); }
+  .tab[aria-selected="true"] { color: var(--canvas); background: var(--panel-2); }
+  .code { position: relative; background: #070B14; border: 1px solid var(--line); border-radius: 10px; margin: 0 0 8px; }
+  .code .file { display: block; padding: 8px 14px 0; font: 12px var(--mono); color: var(--dim); }
+  .code pre { margin: 0; padding: 12px 88px 12px 14px; font-size: 13.5px; line-height: 1.7; overflow-x: auto; color: var(--canvas); }
+  .code pre .p { color: var(--violet-soft); user-select: none; }
+  .code pre .c { color: var(--dim); }
+  .copy { position: absolute; top: 8px; right: 8px; font: 600 12px Inter, sans-serif; color: var(--muted); background: var(--panel-2);
+    border: 1px solid var(--line-2); border-radius: 7px; padding: 5px 10px; cursor: pointer; }
+  .copy:hover { color: var(--canvas); border-color: var(--dim); }
+  .copy.done { color: var(--green); border-color: #166534; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 14.5px;
+    text-decoration: none; border: 1px solid var(--line-2); color: var(--canvas); background: var(--panel); }
+  .btn:hover { border-color: var(--muted); }
   .btn.primary { background: var(--violet); border-color: var(--violet); color: #fff; }
   .btn.primary:hover { background: #7C3AED; }
-  .btn:not(.primary):hover { border-color: var(--muted); }
-  .fine { margin: 18px 0 0; color: var(--dim); font-size: 14px; }
-  .install { display: inline-flex; align-items: center; gap: 12px; margin: 28px 0 0; padding: 10px 14px 10px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; font: 15px var(--mono); color: var(--canvas); }
-  .install span { color: var(--dim); user-select: none; }
-  .install button { font: 600 12px Inter, sans-serif; color: var(--muted); background: transparent; border: 1px solid var(--line-2); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
-  .install button:hover { color: var(--canvas); }
+  .btn.big { padding: 13px 22px; font-size: 16px; border-radius: 10px; }
+  .after { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin: 22px 0 0; color: var(--dim); font-size: 14px; }
+  .after a { color: var(--muted); }
+  .after a:hover { color: var(--canvas); }
 
   /* sections */
-  section { padding: 72px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -.025em; font-weight: 800; margin: 0; }
-  .kicker { color: var(--muted); max-width: 680px; margin: 14px 0 0; font-size: 18px; }
+  section { padding: 80px 0; }
+  .head { text-align: center; max-width: 720px; margin: 0 auto 40px; }
+  .eyebrow { font: 600 12.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--violet-soft); margin: 0 0 14px; }
+  h2 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.08; letter-spacing: -.03em; font-weight: 800; margin: 0; }
+  .head p { color: var(--muted); font-size: 17.5px; margin: 14px 0 0; }
 
-  /* before / after */
-  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 40px; }
-  @media (max-width: 920px) { .compare { grid-template-columns: 1fr; } }
-  .pane { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-  .pane header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-  .pane header b { color: var(--canvas); font-weight: 600; }
-  .tag { font: 600 11px var(--mono); padding: 3px 8px; border-radius: 99px; }
-  .tag.before { background: #3B1220; color: #FDA4AF; }
-  .tag.after { background: #0F2E24; color: #86EFAC; }
-  .code { margin: 0; padding: 14px 0; font-size: 12.5px; line-height: 1.65; overflow-x: auto; }
-  .code.plain .ln { grid-template-columns: 18px 1fr; }
-  .code .ln { display: grid; grid-template-columns: 78px 1fr; white-space: pre; }
-  .code .ln .lab { font: 600 10.5px/1.65rem var(--mono); line-height: inherit; text-align: right; padding-right: 14px; color: transparent; text-transform: uppercase; letter-spacing: .04em; }
-  .code .ln.first .lab { color: var(--c, var(--dim)); }
-  .code .ln .src { padding-right: 16px; border-left: 2px solid var(--c, transparent); padding-left: 12px; }
-  .code .ln.gone .src { color: #FB7185; text-decoration: line-through; text-decoration-color: rgba(251,113,133,.6); }
-  .k { color: var(--violet-soft); } .s { color: #86EFAC; } .f { color: var(--cyan); } .t { color: var(--amber); } .c { color: var(--dim); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    background: var(--line); gap: 1px; max-width: 1000px; margin: 0 auto; }
+  @media (max-width: 820px) { .stats { grid-template-columns: 1fr 1fr; } }
+  .stat { background: var(--ink-2); padding: 24px 22px; }
+  .stat b { display: block; font-size: 32px; letter-spacing: -.03em; font-weight: 800; }
+  .stat span { color: var(--muted); font-size: 14px; }
 
-  /* cards */
-  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
-  @media (max-width: 960px) { .grid4 { grid-template-columns: repeat(2, 1fr); } }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 960px) { .grid4 { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .grid4 { grid-template-columns: 1fr; } }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
-  .card .bar { width: 36px; height: 6px; border-radius: 3px; transform: skewX(-30deg); margin: 4px 0 18px 4px; }
-  .card h3 { margin: 0 0 8px; font-size: 20px; letter-spacing: -.01em; }
-  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
-  .card code { font-size: 13.5px; color: var(--canvas); }
+  .card { background: linear-gradient(180deg, var(--panel), var(--ink-2)); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+  .card .bar { width: 34px; height: 6px; border-radius: 3px; transform: skewX(-30deg); margin: 4px 0 18px 4px; }
+  .card h3 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.01em; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .card code { font-size: 13px; color: var(--canvas); }
 
-  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+  .split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: start; }
+  .split .head { text-align: left; margin: 0; }
   @media (max-width: 860px) { .split { grid-template-columns: 1fr; gap: 28px; } }
   ul.checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
-  ul.checks li { padding-left: 30px; position: relative; color: var(--muted); }
+  ul.checks li { padding-left: 30px; position: relative; color: var(--muted); font-size: 15.5px; }
   ul.checks li b { color: var(--canvas); font-weight: 600; }
   ul.checks li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 16px; height: 5px; border-radius: 2px; transform: skewX(-30deg); background: var(--cyan); }
   ul.checks li:nth-child(3n+1)::before { background: var(--violet); }
   ul.checks li:nth-child(3n)::before { background: var(--amber); }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-  .chip { padding: 8px 14px; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); font-size: 15px; }
-  .chip.soon { color: var(--dim); }
+  .langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 900px; margin: 0 auto; }
+  .lang { display: inline-flex; align-items: center; gap: 10px; padding: 9px 10px 9px 16px; border-radius: 99px; background: var(--panel);
+    border: 1px solid var(--line); font-size: 15px; font-weight: 600; text-decoration: none; }
+  .lang:hover { border-color: var(--line-2); }
+  .lang i { font: 600 11px var(--mono); font-style: normal; padding: 3px 8px; border-radius: 99px; background: #13203A; color: var(--cyan); }
+  .lang i.both { background: #22164A; color: var(--violet-soft); }
+  .libs { text-align: center; color: var(--dim); font-size: 14.5px; margin: 22px auto 0; max-width: 720px; }
 
-  .surfaces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-top: 40px; }
-  @media (max-width: 820px) { .surfaces { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 520px) { .surfaces { grid-template-columns: 1fr; } }
-  .surface { background: var(--ink-2); padding: 22px; }
-  .surface h4 { margin: 0 0 4px; font-size: 16px; }
-  .surface p { margin: 0; color: var(--muted); font-size: 14.5px; }
-  .surface code { font-size: 13px; color: var(--cyan); }
+  .final { text-align: center; padding: 100px 0 110px; }
+  .final h2 { font-size: clamp(38px, 6vw, 64px); }
+  .final p { color: var(--muted); font-size: 19px; margin: 14px 0 30px; }
+  .final .buttons { justify-content: center; }
 
-  .terminal { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; font: 14px/1.9 var(--mono); overflow-x: auto; white-space: pre; }
-  .terminal .p { color: var(--violet-soft); user-select: none; }
-  .terminal .c { color: var(--dim); }
-
-  .final { text-align: center; padding: 96px 0; }
-  .final h2 { font-size: clamp(36px, 6vw, 64px); }
-  .final .sig { color: var(--muted); font-size: 20px; margin: 14px 0 0; }
-  .final .ctas { justify-content: center; }
-
-  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--dim); font-size: 14px; }
+  footer { border-top: 1px solid var(--line); padding: 30px 0 44px; color: var(--dim); font-size: 14px; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
   footer a { color: var(--muted); text-decoration: none; }
   footer a:hover { color: var(--canvas); }
-  footer nav { padding: 0; }
-
-  .langs { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-top: 36px; }
-  .lang { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 20px 18px; display: flex; flex-direction: column; gap: 8px; }
-  .lang h4 { margin: 0; font-size: 17px; }
-  .lang p { margin: 0; color: var(--muted); font-size: 14.5px; flex: 1; }
-  .lang code { font-size: 13px; color: var(--canvas); }
-  .pill { align-self: flex-start; font: 600 11.5px var(--mono); padding: 4px 10px; border-radius: 99px; background: #13203A; color: var(--cyan); }
-  .pill.both { background: #22164A; color: var(--violet-soft); }
-  .libs { color: var(--dim); font-size: 15px; margin: 22px 0 0; }
-
-  /* background: near-black with a faint code grid that fades out from the top centre */
-  body { background:
-      linear-gradient(rgba(148,163,184,.075) 1px, transparent 1px) 0 0 / 48px 48px,
-      linear-gradient(90deg, rgba(148,163,184,.075) 1px, transparent 1px) 0 0 / 48px 48px, var(--ink); }
-  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -2;
-    background: radial-gradient(ellipse 90% 70% at 50% 0%, transparent 0%, var(--ink) 80%); }
 </style>
 </head>
 <body>
 
-<div class="wrap">
-  <nav aria-label="Main">
+<header class="top" id="top">
+  <div class="wrap">
     <a class="brand" href="./" aria-label="curator home">
       <!-- brand/logo-dark.svg -->
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 269 64" role="img" aria-label="curator"><title>curator</title><path fill="#F8FAFC" d="M50 4H20L4 20v24l16 16h30l6-6-6-5H24l-9-9V24l9-9h26l6-5z"/><path fill="#8B5CF6" d="M27 21h17l-3 5H24z"/><path fill="#22D3EE" d="M27 29.5h25l-3 5H24z"/><path fill="#F59E0B" d="M27 38h15l-3 5H24z"/><path fill="#F8FAFC" d="M87.01252236135957 50.56350626118068C94.74060822898032 50.56350626118068 99.91949910554561 46.40429338103757 100.85867620751341 39.695885509839L92.21824686940965 38.3005366726297C91.65474060822898 41.547406082289804 89.88372093023256 43.398926654740606 87.11985688729875 43.398926654740606C83.52415026833631 43.398926654740606 81.48479427549195 40.20572450805009 81.48479427549195 35.05366726296959C81.48479427549195 29.874776386404296 83.52415026833631 26.788908765652952 87.11985688729875 26.788908765652952C89.88372093023256 26.788908765652952 91.6010733452594 28.586762075134168 92.19141323792486 31.726296958855098L100.83184257602862 30.277280858676207C99.89266547406082 23.7567084078712 94.66010733452595 19.62432915921288 87.01252236135957 19.62432915921288C77.62075134168157 19.62432915921288 71.93202146690518 25.84973166368515 71.93202146690518 35.10733452593918C71.93202146690518 44.338103756708406 77.62075134168157 50.56350626118068 87.01252236135957 50.56350626118068ZM115.10840787119857 50.37567084078712C119.93846153846152 50.37567084078712 122.8901610017889 47.69230769230769 124.50017889087655 43.506261180679786L124.63434704830053 50.0H133.43577817531306V20.0H124.07084078711985V37.11985688729875C124.07084078711985 40.608228980322004 122.0046511627907 42.674418604651166 118.94561717352414 42.674418604651166C115.8865831842576 42.674418604651166 114.06189624329159 40.661896243291594 114.06189624329159 37.280858676207515V20.0H104.69695885509839V39.105545617173526C104.69695885509839 45.894454382826474 108.8025044722719 50.37567084078712 115.10840787119857 50.37567084078712ZM138.50840787119856 50.0H147.87334525939175V33.631484794275494C147.87334525939175 30.03577817531306 150.4225402504472 27.620751341681576 153.88407871198567 27.620751341681576C155.01109123434702 27.620751341681576 156.70161001788907 27.808586762075134 157.58711985688728 28.10375670840787V19.946332737030414C156.80894454382826 19.758497316636852 155.81610017889085 19.62432915921288 154.93059033989266 19.62432915921288C151.63005366726296 19.62432915921288 149.0003577817531 21.529516994633276 147.92701252236134 25.474060822898032H147.6050089445438V20.0H138.50840787119856ZM168.88515205724508 50.536672629695886C173.04436493738817 50.536672629695886 175.94239713774596 48.87298747763864 177.57924865831842 45.7871198568873H177.82075134168156V50.0H186.6221824686941V29.633273703041144C186.6221824686941 23.19320214669052 180.74561717352412 19.62432915921288 173.28586762075133 19.62432915921288C165.77245080500893 19.62432915921288 161.04973166368512 23.13953488372093 159.86905187835418 28.264758497316638L168.3484794275492 29.3649373881932C168.85831842576027 27.486583184257604 170.6025044722719 26.27906976744186 173.20536672629694 26.27906976744186C175.7545617173524 26.27906976744186 177.28407871198567 27.45974955277281 177.28407871198567 29.525939177101968V29.633273703041144C177.28407871198567 31.48479427549195 175.2447227191413 31.86046511627907 170.17316636851518 32.28980322003578C164.1087656529517 32.79964221824687 159.01037567084077 35.02683363148479 159.01037567084077 41.681574239713775C159.01037567084077 47.61180679785331 163.1159212880143 50.536672629695886 168.88515205724508 50.536672629695886ZM171.72951699463326 44.338103756708406C169.47549194991055 44.338103756708406 167.8654740608229 43.264758497316635 167.8654740608229 41.25223613595706C167.8654740608229 39.26654740608229 169.42182468694094 38.085867620751344 172.18568872987476 37.68336314847943C173.92987477638638 37.41502683363149 176.2912343470483 37.01252236135957 177.36457960644006 36.449016100178895V39.32021466905188C177.36457960644006 42.27191413237925 174.86905187835418 44.338103756708406 171.72951699463326 44.338103756708406ZM207.90232558139533 20.0H202.5087656529517V12.862254025044727H193.1438282647585V20.0H189.17245080500894V26.94991055456172H193.1438282647585V41.65474060822898C193.1438282647585 47.37030411449016 196.49803220035778 50.429338103756706 202.85760286225403 50.429338103756706C204.62862254025043 50.429338103756706 206.6143112701252 50.24150268336315 208.70733452593916 49.651162790697676L207.49982110912342 42.83542039355993C206.98998211091234 42.9695885509839 205.54096601073343 43.15742397137746 204.89695885509838 43.15742397137746C203.20644007155633 43.15742397137746 202.5087656529517 42.40608228980322 202.5087656529517 40.82289803220036V26.94991055456172H207.90232558139533ZM225.53309481216456 50.56350626118068C234.89803220035776 50.56350626118068 240.58676207513415 44.338103756708406 240.58676207513415 35.10733452593918C240.58676207513415 25.84973166368515 234.89803220035776 19.62432915921288 225.53309481216456 19.62432915921288C216.14132379248656 19.62432915921288 210.45259391771017 25.84973166368515 210.45259391771017 35.10733452593918C210.45259391771017 44.338103756708406 216.14132379248656 50.56350626118068 225.53309481216456 50.56350626118068ZM225.53309481216456 43.398926654740606C221.93738819320214 43.398926654740606 220.00536672629693 40.044722719141326 220.00536672629693 35.05366726296959C220.00536672629693 30.03577817531306 221.93738819320214 26.788908765652952 225.53309481216456 26.788908765652952C229.128801431127 26.788908765652952 231.06082289803217 30.03577817531306 231.06082289803217 35.05366726296959C231.06082289803217 40.044722719141326 229.128801431127 43.398926654740606 225.53309481216456 43.398926654740606ZM244.5323792486583 50.0H253.89731663685149V33.631484794275494C253.89731663685149 30.03577817531306 256.44651162790694 27.620751341681576 259.9080500894454 27.620751341681576C261.0350626118068 27.620751341681576 262.7255813953488 27.808586762075134 263.611091234347 28.10375670840787V19.946332737030414C262.83291592128796 19.758497316636852 261.8400715563506 19.62432915921288 260.95456171735236 19.62432915921288C257.6540250447227 19.62432915921288 255.02432915921284 21.529516994633276 253.95098389982107 25.474060822898032H253.62898032200354V20.0H244.5323792486583Z"/></svg>
     </a>
-    <ul>
-      <li><a href="playground/">Playground</a></li>
-      <li><a href="#install">Install</a></li>
-      <li><a href="https://github.com/prasannakumarjl/codecurator#readme">Docs</a></li>
-      <li><a href="https://github.com/prasannakumarjl/codecurator">GitHub</a></li>
-    </ul>
-  </nav>
-</div>
-
-<header class="hero">
-  <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path fill="#F8FAFC" d="M50 4H20L4 20v24l16 16h30l6-6-6-5H24l-9-9V24l9-9h26l6-5z"/><path fill="#8B5CF6" d="M27 21h17l-3 5H24z"/><path fill="#22D3EE" d="M27 29.5h25l-3 5H24z"/><path fill="#F59E0B" d="M27 38h15l-3 5H24z"/></svg>
-  <div class="wrap">
-    <p class="eyebrow">Organise. Clean. Curate.</p>
-    <h1>No more chaos.</h1>
-    <p class="sub">A codebase humans and AI can navigate.</p>
-    <p class="lede">Curator brings order to your codebase. Organise source files, safely remove unused code, and keep notes
-      and TODOs connected to your project. <strong>One predictable structure for developers and AI agents to navigate,
-      understand and work with.</strong></p>
-    <div class="ctas">
-      <a class="btn primary" href="playground/">Try it in the browser →</a>
-      <a class="btn" href="https://github.com/prasannakumarjl/codecurator">View on GitHub</a>
-    </div>
-    <div class="install" id="hero-install"><span>$</span><code>npm i -D codecurator</code><button type="button" data-copy="npm i -D codecurator">Copy</button></div>
-    <p class="fine">Free &amp; Open Source · MIT · Built in Rust</p>
+    <nav aria-label="Main">
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="playground/">Playground</a>
+      <a class="hide-sm" href="https://github.com/prasannakumarjl/codecurator#readme">Docs</a>
+      <a href="https://github.com/prasannakumarjl/codecurator">GitHub</a>
+      <a class="cta" href="#install">Install</a>
+    </nav>
   </div>
 </header>
 
+<main>
+<div class="hero">
+  <div class="wrap">
+    <a class="badge" href="https://github.com/prasannakumarjl/codecurator/releases"><b>v0.1.0</b>Free &amp; open source · Built in Rust · MIT</a>
+    <h1>No more chaos.</h1>
+    <p class="sub">A codebase humans and AI can navigate.</p>
+    <p class="lede">Curator puts every file in one predictable order, removes unused code and gives AI agents a map of
+      your project. In milliseconds, and without ever changing what your code does.</p>
+
+    <div class="installer" id="install">
+      <div class="installer-in">
+        <div class="pick"><span id="l-stack">Your code</span><div class="chips" role="group" aria-labelledby="l-stack" data-group="stack"></div></div>
+        <div class="pick"><span id="l-use">Use it in</span><div class="chips" role="group" aria-labelledby="l-use" data-group="use"></div></div>
+        <ol class="steps" aria-live="polite"></ol>
+        <noscript><p style="color:var(--muted)">Install: <code>npm i -D codecurator</code>, or
+          <code>curl -fsSL https://prasannakumarjl.github.io/codecurator/install.sh | sh</code> (macOS, Linux), or
+          <code>irm https://prasannakumarjl.github.io/codecurator/install.ps1 | iex</code> (Windows).</p></noscript>
+      </div>
+    </div>
+    <p class="after"><span>Not ready to install?</span><a href="playground/">Try it in your browser →</a><a href="#how">See it work ↓</a></p>
+  </div>
+</div>
+
 <section id="how">
   <div class="wrap">
-    <h2>Every file, the same order.</h2>
-    <p class="kicker">Open any component and know where to look: imports, store, state, derived values, effects,
-      handlers, then the render. Curator moves code only when it is safe, and removes what nothing uses.
-      The result is real output from <code>curator</code>.</p>
-    <div data-curator-demo style="margin-top:40px"></div>
-    <noscript><p class="kicker">Enable JavaScript to see the animation, or try it in the <a href="playground/">playground</a>.</p></noscript>
+    <div class="head">
+      <p class="eyebrow">How it works</p>
+      <h2>Every file, the same order.</h2>
+      <p>Open any component and know where to look: imports, store, state, derived values, effects, handlers, then the
+        render. Curator moves code only when it is safe and removes what nothing uses. This is real output.</p>
+    </div>
+    <div data-curator-demo></div>
+    <noscript><p class="head">Enable JavaScript to see the animation, or try the <a href="playground/">playground</a>.</p></noscript>
+  </div>
+</section>
+
+<section id="numbers" style="padding-top:20px">
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>0.4 s</b><span>to check a 2,800-file React Native app</span></div>
+      <div class="stat"><b>68%</b><span>of 6,616 files in three popular open-source apps follow no shared layout</span></div>
+      <div class="stat"><b>10</b><span>languages and frameworks, one idea</span></div>
+      <div class="stat"><b>0</b><span>behaviour changes: unsafe moves are never made</span></div>
+    </div>
   </div>
 </section>
 
 <section id="what">
   <div class="wrap">
-    <h2>Organise. Clean. Curate.</h2>
-    <p class="kicker">Curator is a fast, safe codebase organiser that brings consistency and clarity to your projects.</p>
+    <div class="head">
+      <p class="eyebrow">Organise · Clean · Curate</p>
+      <h2>Four jobs, one command.</h2>
+    </div>
     <div class="grid4">
       <div class="card"><div class="bar" style="background:var(--violet)"></div><h3>Organise</h3>
-        <p>Put source files into a predictable structure: components, hooks, imports, classes and every other file kind.</p></div>
+        <p>One standard order in every file: components, hooks, imports, classes, slices, tests, stories and routes.</p></div>
       <div class="card"><div class="bar" style="background:var(--cyan)"></div><h3>Clean</h3>
-        <p>Remove unused imports, locals, state and styles safely. Choose how far it goes: <code>report</code>, <code>safe</code> or <code>aggressive</code>.</p></div>
+        <p>Removes unused imports, locals, state and styles, safely. You choose how far: <code>report</code>, <code>safe</code> or <code>aggressive</code>.</p></div>
       <div class="card"><div class="bar" style="background:var(--amber)"></div><h3>Notes</h3>
-        <p>Keep TODOs, ticket notes and removed-code history connected to your project, anchored to symbols, not line numbers.</p></div>
+        <p>Ticket history, TODOs and removed code move beside the code, anchored to functions, not line numbers.</p></div>
       <div class="card"><div class="bar" style="background:var(--canvas)"></div><h3>AI</h3>
-        <p>Give developers and AI agents project maps, outlines, context packs, agent rules and an MCP server.</p></div>
+        <p>Outlines, a project map, ticket context packs, rules for every agent, an MCP server and after-edit hooks.</p></div>
     </div>
   </div>
 </section>
 
 <section id="safe">
   <div class="wrap split">
-    <div>
+    <div class="head">
+      <p class="eyebrow">Built to be trusted</p>
       <h2>Fast. Safe. Predictable.</h2>
-      <p class="kicker">A tool that rewrites your code has to earn trust. Curator is built to never break it.</p>
+      <p>A tool that rewrites your code has to earn trust. Curator is built to never break it.</p>
     </div>
     <ul class="checks">
       <li><b>Never breaks code.</b> Moves a statement only when everything it depends on stays above it; otherwise it leaves it, or tells you why.</li>
-      <li><b>Checks every result.</b> The output is parsed again and compared with the input before anything is written.</li>
+      <li><b>Checks every result.</b> The output is parsed again before anything is written; untouched text stays byte for byte.</li>
       <li><b>Leaves what it is unsure about.</b> Unknown decorators, parse errors and ignore comments mean the file stays as written.</li>
-      <li><b>Instant.</b> A Rust core: a 2,800-file React Native app is checked in about a quarter of a second on a laptop.</li>
+      <li><b>Instant.</b> A Rust core: whole apps in under half a second, one file on save in milliseconds.</li>
       <li><b>Changed files by default.</b> Runs on what your branch touched, so reviews stay small. <code>--all</code> when you want everything.</li>
-      <li><b>Zero config, fully configurable.</b> <code>curator init</code> detects your stack; sections, levels, presets and per-path overrides are yours to set.</li>
+      <li><b>Zero config, fully configurable.</b> <code>curator init</code> detects your stack; sections, levels, presets and per-path overrides are yours.</li>
     </ul>
   </div>
 </section>
 
 <section id="languages">
   <div class="wrap">
-    <h2>One structure across your stack.</h2>
-    <p class="kicker">The same idea in every language: open a file and know where to look.</p>
+    <div class="head">
+      <p class="eyebrow">Supported</p>
+      <h2>One structure across your stack.</h2>
+      <p>Pick yours to get its install steps.</p>
+    </div>
     <div class="langs">
-      <div class="lang"><h4>React · React Native</h4><p>Expo, Next.js, Remix. Components, hooks, class components, imports, slices, sagas, tests, stories, routes, types.</p><span class="pill both">Organise + Clean</span></div>
-      <div class="lang"><h4>Angular</h4><p>Class members: inputs, signals, lifecycle hooks, methods. Imports.</p><span class="pill both">Organise + Clean</span></div>
-      <div class="lang"><h4>Vue</h4><p><code>&lt;script setup&gt;</code> layout and imports in single-file components.</p><span class="pill">Organise</span></div>
-      <div class="lang"><h4>Svelte</h4><p>Component script layout and imports.</p><span class="pill">Organise</span></div>
-      <div class="lang"><h4>Flutter</h4><p>Widget and <code>State</code> members, from constructors to <code>build</code>.</p><span class="pill">Organise</span></div>
-      <div class="lang"><h4>SwiftUI</h4><p><code>View</code> members: environment, inputs, state, <code>body</code>, helpers.</p><span class="pill">Organise</span></div>
-      <div class="lang"><h4>Jetpack Compose · Kotlin</h4><p>Top-level composables and previews, class members.</p><span class="pill">Organise</span></div>
-      <div class="lang"><h4>Python</h4><p>Class members: constructors, dunders, properties, methods.</p><span class="pill">Organise</span></div>
-      <div class="lang"><h4>Java</h4><p>Class members: fields, constructors, methods, nested types.</p><span class="pill">Organise</span></div>
-      <div class="lang"><h4>Go</h4><p>Constants, variables, then each type with its constructor and methods.</p><span class="pill">Organise</span></div>
+      <a class="lang" href="?stack=react#install">React · React Native · Next.js<i class="both">organise + clean</i></a>
+      <a class="lang" href="?stack=angular#install">Angular<i class="both">organise + clean</i></a>
+      <a class="lang" href="?stack=vue#install">Vue<i>organise</i></a>
+      <a class="lang" href="?stack=svelte#install">Svelte<i>organise</i></a>
+      <a class="lang" href="?stack=flutter#install">Flutter<i>organise</i></a>
+      <a class="lang" href="?stack=swift#install">SwiftUI<i>organise</i></a>
+      <a class="lang" href="?stack=kotlin#install">Kotlin · Compose<i>organise</i></a>
+      <a class="lang" href="?stack=python#install">Python<i>organise</i></a>
+      <a class="lang" href="?stack=java#install">Java<i>organise</i></a>
+      <a class="lang" href="?stack=go#install">Go<i>organise</i></a>
     </div>
-    <p class="libs">Knows Redux Toolkit, React Redux, Zustand, TanStack Query, Jest, Vitest and Storybook. Community packs for MobX, Valtio, XState and TanStack Router.</p>
-  </div>
-</section>
-
-<section id="everywhere">
-  <div class="wrap">
-    <h2>Wherever you write code.</h2>
-    <p class="kicker">The same engine and the same rules in your terminal, your editor, your CI and your AI agent.</p>
-    <div class="surfaces">
-      <div class="surface"><h4>CLI</h4><p><code>curator</code>, <code>check</code>, <code>init</code>, <code>report</code>, <code>unused</code></p></div>
-      <div class="surface"><h4>Prettier &amp; ESLint</h4><p><code>prettier-plugin-curator</code>, <code>eslint-plugin-curator</code></p></div>
-      <div class="surface"><h4>VS Code</h4><p>VS Code Marketplace and Open VSX</p></div>
-      <div class="surface"><h4>JetBrains</h4><p>IntelliJ IDEA, Android Studio and other JetBrains IDEs</p></div>
-      <div class="surface"><h4>AI agents</h4><p><code>curator mcp</code>, Claude Code plugin, rules for AGENTS.md, Cursor, Copilot</p></div>
-      <div class="surface"><h4>CI</h4><p>GitHub Action with pull-request annotations, Git hooks, <code>curator lsp</code></p></div>
-    </div>
-  </div>
-</section>
-
-<section id="install">
-  <div class="wrap split">
-    <div>
-      <h2>Start in a minute.</h2>
-      <p class="kicker">Add it to your project, let it detect your stack, and see what it would change before it writes anything.</p>
-    </div>
-    <div class="terminal">
-      <div><span class="p">$ </span>npm i -D codecurator</div>
-      <div><span class="p">$ </span>npx curator init     <span class="c"># curator.config.json for your stack</span></div>
-      <div><span class="p">$ </span>npx curator check    <span class="c"># what would change on this branch</span></div>
-      <div><span class="p">$ </span>npx curator          <span class="c"># organise and clean</span></div>
-    </div>
+    <p class="libs">Also Expo and Remix. Knows Redux Toolkit, React Redux, Zustand, TanStack Query, Jest, Vitest and Storybook;
+      community packs for MobX, Valtio, XState and TanStack Router.</p>
   </div>
 </section>
 
 <section class="final">
   <div class="wrap">
     <h2>No more chaos.</h2>
-    <p class="sig">One predictable structure. For developers and AI agents.</p>
-    <div class="ctas">
-      <a class="btn primary" href="playground/">Try it in the browser →</a>
-      <a class="btn" href="https://github.com/prasannakumarjl/codecurator">View on GitHub</a>
+    <p>Organise. Clean. Curate. In about a minute.</p>
+    <div class="buttons">
+      <a class="btn primary big" href="#install">Install Curator</a>
+      <a class="btn big" href="https://github.com/prasannakumarjl/codecurator">Star on GitHub</a>
     </div>
   </div>
 </section>
+</main>
 
 <footer>
   <div class="wrap">
-    <span>curator · Free &amp; Open Source under the MIT licence</span>
-    <nav aria-label="Footer" style="display:flex;gap:20px">
+    <span>curator · Free &amp; open source under the MIT licence</span>
+    <nav aria-label="Footer">
       <a href="playground/">Playground</a>
+      <a href="https://github.com/prasannakumarjl/codecurator#readme">Docs</a>
       <a href="https://github.com/prasannakumarjl/codecurator/releases">Releases</a>
       <a href="https://www.npmjs.com/package/codecurator">npm</a>
+      <a href="https://marketplace.visualstudio.com/items?itemName=codecurator.curator">VS Code</a>
       <a href="https://github.com/prasannakumarjl/codecurator">GitHub</a>
     </nav>
   </div>
 </footer>
 
 <script src="demo.js"></script>
+<script src="install.js"></script>
 <script>
-document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500); } catch {}
-}));
+  const top = document.getElementById("top");
+  const onScroll = () => top.classList.toggle("scrolled", window.scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
 </script>
 </body>
 </html>

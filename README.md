@@ -43,12 +43,19 @@ Jest, Vitest, Storybook; community packs for MobX, Valtio, XState and TanStack R
 
 ## Install
 
+The website picks the exact steps for your stack and editor: **https://prasannakumarjl.github.io/codecurator/#install**
+
 ```sh
-npm i -D codecurator          # the `curator` command, prebuilt for macOS, Linux and Windows
-npx curator init              # curator.config.json for your stack
+npm i -D codecurator                                                    # JS / TS projects (then: npx curator)
+curl -fsSL https://prasannakumarjl.github.io/codecurator/install.sh | sh   # macOS, Linux: any language, no Node
+irm https://prasannakumarjl.github.io/codecurator/install.ps1 | iex       # Windows (PowerShell)
+cargo install --locked --git https://github.com/prasannakumarjl/codecurator --tag v0.1.0 curator_cli
 ```
 
-Or download a binary from [Releases](https://github.com/prasannakumarjl/codecurator/releases). Editors and
+The install scripts download the binary for your machine from
+[Releases](https://github.com/prasannakumarjl/codecurator/releases), check it against `SHA256SUMS.txt` and put it on
+your `PATH` (`~/.local/bin`, or `%LOCALAPPDATA%\curator\bin` on Windows); editors and AI agents find it there.
+Then `curator init` writes `curator.config.json` for your stack. Editors and
 tools: `prettier-plugin-curator`, `eslint-plugin-curator`, "Curator" in the VS Code Marketplace / Open VSX and
 the JetBrains Marketplace, the GitHub Action ([docs/github-action.md](docs/github-action.md)), and the Claude
 Code plugin: `/plugin marketplace add prasannakumarjl/codecurator`, then `/plugin install curator@codecurator`.
