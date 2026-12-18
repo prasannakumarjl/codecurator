@@ -1,5 +1,5 @@
 {
   "mcpServers": {
-    "curator": { "command": "curator", "args": ["mcp"] }
+    "curator": { "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/bin/curator.js", "mcp"] }
   }
 }

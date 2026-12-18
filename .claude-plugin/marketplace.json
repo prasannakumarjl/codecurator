@@ -5,7 +5,7 @@
     {
       "name": "curator",
       "source": "./packages/claude-code-plugin",
-      "description": "Curates every file Claude edits, keeps ticket notes in sidecars, and gives Claude outline, map, context and why tools. Needs the curator CLI (npm i -D codecurator)."
+      "description": "Curates every file Claude edits, keeps ticket notes in sidecars, and gives Claude outline, map, context and why tools. Needs the curator CLI in the project (npm i -D codecurator) or globally (npm i -g codecurator)."
     }
   ]
 }

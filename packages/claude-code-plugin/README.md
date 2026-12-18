@@ -1,6 +1,7 @@
 # Curator plugin for Claude Code
 
-Bundles three things (needs the `curator` binary on `PATH`):
+Bundles three things. They run the project's own `curator` (`npm i -D codecurator`), else a global one
+(`npm i -g codecurator`), through `bin/curator.js`; `CURATOR_BIN` overrides both.
 
 - `hooks/hooks.json`: after every `Edit` / `MultiEdit` / `Write`, `curator hook` curates the file and moves ticket
   notes Claude wrote to `.curator/notes/` (never blocks; tells Claude to re-read a file it changed);
