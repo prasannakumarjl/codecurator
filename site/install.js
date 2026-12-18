@@ -1,7 +1,7 @@
 // The landing page's installer: pick a stack and a place to use Curator, get the exact steps.
 // State lives in the URL (?stack=flutter&use=vscode) so a link can open the right steps.
 (() => {
-  const VERSION = "v0.1.0";
+  const VERSION = "v0.1.2";
   const REPO = "prasannakumarjl/codecurator";
   const SITE = "https://prasannakumarjl.github.io/codecurator";
   const RELEASE = `https://github.com/${REPO}/releases/download/${VERSION}`;
@@ -120,7 +120,7 @@
   function steps() {
     const stack = STACKS.find((s) => s.id === state.stack);
     const use = state.use;
-    const project = stack.js && ["terminal", "prettier", "eslint", "claude"].includes(use);
+    const project = stack.js && ["terminal", "vscode", "prettier", "eslint", "claude"].includes(use);
     const pm = PMS.find((x) => x.id === state.pm);
     const run = project ? pm.run : "curator";
     const dir = stack.dir;
@@ -132,7 +132,9 @@
     } else if (project) {
       const extra = use === "prettier" ? " prettier-plugin-curator" : use === "eslint" ? " eslint-plugin-curator" : "";
       out.push(step("Add Curator to your project",
-        p("Prebuilt for macOS, Linux and Windows. Nothing to compile."),
+        p(use === "vscode"
+          ? "Prebuilt for macOS, Linux and Windows. The extension finds it in node_modules, so the whole team uses the same version."
+          : "Prebuilt for macOS, Linux and Windows. Nothing to compile."),
         tabs(PMS, state.pm, (id) => set({ pm: id }), (x) => x.id),
         code(`${pm.add} codecurator${extra}`)));
     } else {
