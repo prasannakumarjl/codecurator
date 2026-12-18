@@ -157,6 +157,61 @@
   .lang i.both { background: #22164A; color: var(--violet-soft); }
   .libs { text-align: center; color: var(--dim); font-size: 14.5px; margin: 22px auto 0; max-width: 720px; }
 
+  /* why */
+  .pains { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0 auto 28px; max-width: 1000px; }
+  @media (max-width: 820px) { .pains { grid-template-columns: minmax(0, 1fr); } }
+  .pain { border-left: 3px solid var(--line-2); padding: 4px 0 4px 18px; }
+  .pain h3 { margin: 0 0 6px; font-size: 17px; letter-spacing: -.01em; }
+  .pain p { margin: 0; color: var(--muted); font-size: 15px; }
+  .pain:nth-child(1) { border-color: var(--violet); } .pain:nth-child(2) { border-color: var(--cyan); } .pain:nth-child(3) { border-color: var(--amber); }
+  .apps { max-width: 1000px; margin: 0 auto; border: 1px solid var(--line); border-radius: 16px; background: var(--ink-2); padding: 22px 24px; }
+  .apps h3 { margin: 0 0 4px; font-size: 16px; }
+  .apps > p { margin: 0 0 18px; color: var(--dim); font-size: 13.5px; }
+  .app { display: grid; grid-template-columns: 220px minmax(0, 1fr) 70px; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) { .app { grid-template-columns: minmax(0, 1fr) 60px; } .app .meter { grid-column: 1 / -1; grid-row: 2; } }
+  .app b { font-weight: 600; font-size: 15px; } .app small { display: block; color: var(--dim); font-size: 13px; }
+  .meter { height: 10px; border-radius: 99px; background: #13203A; overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--violet), var(--amber)); }
+  .app em { font: 700 18px Inter, sans-serif; font-style: normal; text-align: right; }
+
+  /* who */
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 900px) { .grid3 { grid-template-columns: minmax(0, 1fr); } }
+  .card ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .card li { color: var(--muted); font-size: 15px; padding-left: 16px; position: relative; }
+  .card li::before { content: ""; position: absolute; left: 0; top: 10px; width: 7px; height: 3px; border-radius: 2px; background: var(--line-2); }
+  .card li b { color: var(--canvas); font-weight: 600; }
+
+  /* ai */
+  .ai { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  @media (max-width: 900px) { .ai { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  @media (max-width: 600px) { .ai { grid-template-columns: minmax(0, 1fr); } }
+  .ai > div { background: var(--ink-2); padding: 22px 22px 24px; }
+  .ai h3 { margin: 0 0 6px; font-size: 16.5px; letter-spacing: -.01em; }
+  .ai h3 span { font: 600 11px var(--mono); color: var(--cyan); display: block; margin-bottom: 8px; letter-spacing: .06em; }
+  .ai p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .ai code { font-size: 12.5px; color: var(--canvas); }
+  .note { text-align: center; color: var(--dim); font-size: 13.5px; margin: 18px auto 0; max-width: 720px; }
+
+  /* fits */
+  .fits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 960px) { .fits { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  @media (max-width: 560px) { .fits { grid-template-columns: minmax(0, 1fr); } }
+  .fit { border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; background: var(--ink-2); }
+  .fit h3 { margin: 0; font-size: 16px; } .fit .does { margin: 2px 0 10px; color: var(--dim); font-size: 13.5px; }
+  .fit p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+  /* faq */
+  .faq { max-width: 820px; margin: 0 auto; display: grid; gap: 10px; }
+  .faq details { border: 1px solid var(--line); border-radius: 12px; background: var(--ink-2); padding: 0 20px; }
+  .faq details[open] { border-color: var(--line-2); }
+  .faq summary { cursor: pointer; padding: 16px 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; color: var(--violet-soft); font-weight: 700; }
+  .faq details[open] summary::after { content: "–"; }
+  .faq details p { margin: 0 0 16px; color: var(--muted); font-size: 15px; }
+  .faq code { font-size: 13px; color: var(--canvas); }
+
   .final { text-align: center; padding: 100px 0 110px; }
   .final h2 { font-size: clamp(38px, 6vw, 64px); }
   .final p { color: var(--muted); font-size: 19px; margin: 14px 0 30px; }
@@ -179,6 +234,8 @@
     </a>
     <nav aria-label="Main">
       <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="#why">Why</a>
+      <a class="hide-sm" href="#ai">For AI</a>
       <a class="hide-sm" href="playground/">Playground</a>
       <a class="hide-sm" href="https://github.com/prasannakumarjl/codecurator#readme">Docs</a>
       <a href="https://github.com/prasannakumarjl/codecurator">GitHub</a>
@@ -223,11 +280,34 @@
   </div>
 </section>
 
+<section id="why">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Why</p>
+      <h2>Finding is the first cost of reading.</h2>
+      <p>Prettier made formatting a solved problem: nobody argues about semicolons any more. Nothing did the same for
+      structure, so every file is laid out differently and has to be read from the top.</p>
+    </div>
+    <div class="pains">
+      <div class="pain"><h3>People</h3><p>Slower reviews, &ldquo;please move this up&rdquo; comments, slower onboarding.</p></div>
+      <div class="pain"><h3>AI agents</h3><p>They write in whatever order they like, so code drifts faster than ever, and they read whole files to change one handler.</p></div>
+      <div class="pain"><h3>History in the wrong place</h3><p>Ticket comments pile up inside functions, dead code is kept &ldquo;just in case&rdquo;, and real warnings get lost.</p></div>
+    </div>
+    <div class="apps">
+      <h3>Files with no shared layout, in three well-run open-source apps</h3>
+      <p>Measured with <code>curator report</code>, default settings, tests excluded. Each app checked in under half a second.</p>
+      <div class="app"><div><b>Bluesky</b><small>2,256 files · 0.29 s</small></div><div class="meter"><i style="width:59%"></i></div><em>59%</em></div>
+      <div class="app"><div><b>Mattermost Mobile</b><small>2,814 files · 0.38 s</small></div><div class="meter"><i style="width:71%"></i></div><em>71%</em></div>
+      <div class="app"><div><b>Dub</b><small>1,546 files · 0.18 s</small></div><div class="meter"><i style="width:77%"></i></div><em>77%</em></div>
+    </div>
+  </div>
+</section>
+
 <section id="numbers" style="padding-top:20px">
   <div class="wrap">
     <div class="stats">
       <div class="stat"><b>0.4 s</b><span>to check a 2,800-file React Native app</span></div>
-      <div class="stat"><b>68%</b><span>of 6,616 files in three popular open-source apps follow no shared layout</span></div>
+      <div class="stat"><b>8</b><span>places to run it: terminal, Prettier, ESLint, VS Code, JetBrains, CI, Claude Code, MCP</span></div>
       <div class="stat"><b>10</b><span>languages and frameworks, one idea</span></div>
       <div class="stat"><b>0</b><span>behaviour changes: unsafe moves are never made</span></div>
     </div>
@@ -253,6 +333,58 @@
   </div>
 </section>
 
+<section id="who">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">What it brings</p>
+      <h2>For you, your team and your AI.</h2>
+    </div>
+    <div class="grid3">
+      <div class="card"><div class="bar" style="background:var(--violet)"></div><h3>You</h3><ul>
+        <li><b>Know where to look</b> before you open the file: state is always here, effects always there.</li>
+        <li><b>No style debates in review.</b> The tool decides, like Prettier did for formatting.</li>
+        <li><b>Cleaner files, no risk.</b> History stays beside the code (<code>curator why</code>), removed code comes back with <code>curator restore</code>.</li>
+        <li><b>Instant.</b> Milliseconds per file on save.</li></ul></div>
+      <div class="card"><div class="bar" style="background:var(--cyan)"></div><h3>Your team</h3><ul>
+        <li><b>One layout</b> across every repo, developer and AI tool, shared as a preset.</li>
+        <li><b>No big-bang reformat.</b> Only changed files by default, so diffs stay small and blame stays intact.</li>
+        <li><b>A number to track.</b> <code>curator report</code> gives a 0&ndash;100 score and a trend; the GitHub Action annotates pull requests.</li>
+        <li><b>Faster onboarding.</b> New people learn one layout, not two thousand.</li></ul></div>
+      <div class="card"><div class="bar" style="background:var(--amber)"></div><h3>Your AI tools</h3><ul>
+        <li><b>Same layout after every edit.</b> The Claude Code plugin and the Cursor hook curate each file the agent writes.</li>
+        <li><b>Less reading.</b> <code>outline</code> gives sections with line ranges, <code>map</code> says where things live, <code>context</code> packs a ticket in one read.</li>
+        <li><b>Fewer repeated mistakes.</b> <code>why</code> shows past fixes before the agent changes a function.</li>
+        <li><b>Rules travel with the repo</b> into CLAUDE.md, AGENTS.md, Cursor, Copilot and Windsurf files.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="ai">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Built for AI agents</p>
+      <h2>Less to read. Less to guess.</h2>
+      <p>An agent pays for every line it reads and acts on every line it sees. Curator gives it smaller, cleaner,
+      predictable files and the tools to open only what it needs.</p>
+    </div>
+    <div class="ai">
+      <div><h3><span>READ ONLY WHAT MATTERS</span>Sections, not whole files</h3><p><code>outline</code> lists each section with its line range, so an agent changing one handler opens those lines, not all 400.</p></div>
+      <div><h3><span>KNOW WHERE TO LOOK</span>The same order everywhere</h3><p>State, effects, handlers and render sit in the same place in every file. An agent that has seen one file can find its way in all of them.</p></div>
+      <div><h3><span>NO SEARCHING</span>A map of the project</h3><p><code>map</code> and folder <code>summaries</code> say where screens, hooks and stores live, in place of a search through twenty files.</p></div>
+      <div><h3><span>ONE READ PER TICKET</span>Context packs</h3><p><code>context ABC-123</code> gathers the notes, TODOs and commits behind a ticket, with where each symbol lives now, in one compact answer.</p></div>
+      <div><h3><span>ONLY LIVE CODE</span>Nothing dead in the context</h3><p>Unused imports, locals, state and styles are removed, and removed code goes to a graveyard beside the file, not inside it. Every line an agent reads is code that runs.</p></div>
+      <div><h3><span>NOTHING STALE</span>Comments that stay true</h3><p>Ticket history moves to notes anchored to each function. The agent sees the code as it is now, and the history when it asks.</p></div>
+      <div><h3><span>LEARN BEFORE CHANGING</span>History on demand</h3><p><code>why OrderCard.onPress</code> shows the past fixes and their tickets, so an old bug is not brought back.</p></div>
+      <div><h3><span>RIGHT FIRST TIME</span>Rules in every agent</h3><p><code>rules export</code> writes the layout into CLAUDE.md, AGENTS.md, Cursor, Copilot and Windsurf files, so agents write in order from the start.</p></div>
+      <div><h3><span>FIXED AFTER EVERY EDIT</span>Hooks that curate</h3><p>The Claude Code plugin and the Cursor hook curate each file right after the agent writes it. No extra turns spent on layout.</p></div>
+      <div><h3><span>ANY AGENT</span>An MCP server</h3><p><code>curator mcp</code> gives every MCP client the same tools: outline, map, summary, context, why, check and organise.</p></div>
+      <div><h3><span>EASY TO REVIEW</span>Small, honest diffs</h3><p>Span edits and changed-files-only scope keep an agent&rsquo;s pull request to what it actually changed.</p></div>
+      <div><h3><span>SAME ANSWER EVERY TIME</span>Deterministic</h3><p>The same input always gives the same output, and a second run changes nothing, so agents and people never fight over layout.</p></div>
+    </div>
+    <p class="note">We have not measured the token saving yet. A public before-and-after benchmark on real agent tasks is planned.</p>
+  </div>
+</section>
+
 <section id="safe">
   <div class="wrap split">
     <div class="head">
@@ -268,6 +400,21 @@
       <li><b>Changed files by default.</b> Runs on what your branch touched, so reviews stay small. <code>--all</code> when you want everything.</li>
       <li><b>Zero config, fully configurable.</b> <code>curator init</code> detects your stack; sections, levels, presets and per-path overrides are yours.</li>
     </ul>
+  </div>
+</section>
+
+<section id="fits" style="padding-top:20px">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Fits in</p>
+      <h2>Works with what you already run.</h2>
+    </div>
+    <div class="fits">
+      <div class="fit"><h3>Prettier · Biome</h3><p class="does">whitespace, quotes, line breaks</p><p>Curator never touches formatting. It runs inside Prettier as a plugin.</p></div>
+      <div class="fit"><h3>ESLint</h3><p class="does">bugs, patterns, import sorting</p><p>Curator orders the inside of components and hooks, and reports through ESLint too.</p></div>
+      <div class="fit"><h3>TypeScript</h3><p class="does">types</p><p>Untouched. Curator never changes what the code does.</p></div>
+      <div class="fit"><h3>AI rules files</h3><p class="does">tell the agent how to write</p><p>Curator writes those rules and enforces them after every edit.</p></div>
+    </div>
   </div>
 </section>
 
@@ -292,6 +439,22 @@
     </div>
     <p class="libs">Also Expo and Remix. Knows Redux Toolkit, React Redux, Zustand, TanStack Query, Jest, Vitest and Storybook;
       community packs for MobX, Valtio, XState and TanStack Router.</p>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:20px">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Questions</p>
+      <h2>Before you try it.</h2>
+    </div>
+    <div class="faq">
+      <details><summary>We already have our own order.</summary><p>Everything is configurable: sections and their order, team hook lists, per-path overrides, ignore comments, and presets you can share as an npm package.</p></details>
+      <details><summary>Will it touch every file and wreck our blame?</summary><p>No. By default it only curates files your branch changed. Use <code>--all</code> when you want everything.</p></details>
+      <details><summary>Isn&rsquo;t moving code dangerous?</summary><p>It moves nothing it cannot prove safe, parses every result again before writing, and you choose whether an unsafe case is hoisted, skipped or fails the build.</p></details>
+      <details><summary>Another tool to install?</summary><p>It plugs into the tools you already run: Prettier, ESLint, your editor, your CI and your AI agent.</p></details>
+      <details><summary>Is it ready?</summary><p>It is new: 0.1 is a preview and the configuration may change before 1.0. Everything listed here is released and tested, and the road to 1.0 follows what early users ask for. <a href="https://github.com/prasannakumarjl/codecurator/issues">Issues and feedback</a> are very welcome.</p></details>
+    </div>
   </div>
 </section>
 
