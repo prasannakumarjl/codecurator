@@ -58,7 +58,7 @@
         "curator.path": {
           "type": "string",
           "default": "",
-          "description": "Path to the `curator` binary (default: `curator` on PATH)."
+          "description": "Path to the `curator` binary (default: the project's own `codecurator` from node_modules, else `curator` on PATH)."
         }
       }
     }

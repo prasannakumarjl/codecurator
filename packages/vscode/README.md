@@ -10,5 +10,7 @@ Organise on save (Prettier stays the formatter):
 "editor.codeActionsOnSave": { "source.fixAll.curator": "explicit" }
 ```
 
-Needs the `curator` binary (`curator.path`, `CURATOR_BIN`, or `PATH`). Build: `npm install && npm test`;
+Uses the project's own Curator (`npm i -D codecurator`, with npm, pnpm, Yarn or Bun) in a trusted workspace,
+else `curator` on `PATH` (one-line installers: https://prasannakumarjl.github.io/codecurator/#install).
+`curator.path` or `CURATOR_BIN` override both. Build: `npm install && npm test`;
 `npm run package` builds a local `.vsix` (needs `@vscode/vsce`).

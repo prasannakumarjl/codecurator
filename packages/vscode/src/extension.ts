@@ -16,8 +16,10 @@ const SELECTOR = ['javascript', 'javascriptreact', 'typescript', 'typescriptreac
 async function start(context: vscode.ExtensionContext): Promise<void> {
   const config = vscode.workspace.getConfiguration('curator');
   if (!config.get<boolean>('enable', true)) return;
-  const { command, args } = serverCommand(config.get<string>('path'), process.env);
-  const cwd = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+  const folders = (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.fsPath);
+  // A binary inside node_modules is the project's code: only run it in a trusted workspace.
+  const { command, args } = serverCommand(config.get<string>('path'), process.env, vscode.workspace.isTrusted ? folders : []);
+  const cwd = folders[0];
   const serverOptions: ServerOptions = { command, args, options: { cwd } };
   const clientOptions: LanguageClientOptions = { documentSelector: SELECTOR };
   client = new LanguageClient('curator', 'Curator', serverOptions, clientOptions);
@@ -26,7 +28,8 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
   } catch (e) {
     client = undefined;
     vscode.window.showWarningMessage(
-      `Curator: could not start \`${command} lsp\` (${e instanceof Error ? e.message : e}). Set "curator.path".`,
+      `Curator: could not start \`${command} lsp\` (${e instanceof Error ? e.message : e}). Install it in the project ` +
+        '(npm i -D codecurator) or on your machine (https://prasannakumarjl.github.io/codecurator/#install), or set "curator.path".',
     );
   }
   context.subscriptions.push({ dispose: () => void client?.stop() });
