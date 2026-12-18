@@ -105,7 +105,9 @@ impl Server {
     }
 
     fn rel(&self, p: &Path) -> String {
-        p.strip_prefix(&self.root).unwrap_or(p).display().to_string()
+        // Forward slashes on every OS: agents compare and reuse these paths.
+        let s = p.strip_prefix(&self.root).unwrap_or(p).display().to_string();
+        if cfg!(windows) { s.replace('\\', "/") } else { s }
     }
 
     fn settings(&self, path: &Path) -> Result<Option<std::sync::Arc<curator_core::Settings>>> {
