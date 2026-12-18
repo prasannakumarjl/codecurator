@@ -40,7 +40,7 @@ jobs:
           echo "CC_$(echo ${{ matrix.target }} | tr - _)=musl-gcc" >> "$GITHUB_ENV"
       - name: Test
         if: matrix.target != 'x86_64-apple-darwin'
-        run: cargo test --all
+        run: cargo test --all --no-fail-fast
       - name: Build
         run: cargo build --release --locked -p curator_cli --target ${{ matrix.target }}
       - name: Package
