@@ -20,7 +20,7 @@ Curator is a fast, safe codebase organiser that brings consistency and clarity t
 - **AI**: give developers and AI agents project maps, outlines, context packs and tools to understand your
   codebase.
 
-Free and open source under the MIT licence. Status: 0.1.0 preview. Design: [docs/DESIGN.md](docs/DESIGN.md).
+Free and open source under the MIT licence. Status: 0.1.1 preview. Design: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Supported languages and frameworks
 
@@ -49,7 +49,7 @@ The website picks the exact steps for your stack and editor: **https://prasannak
 npm i -D codecurator                                                    # JS / TS projects (then: npx curator)
 curl -fsSL https://prasannakumarjl.github.io/codecurator/install.sh | sh   # macOS, Linux: any language, no Node
 irm https://prasannakumarjl.github.io/codecurator/install.ps1 | iex       # Windows (PowerShell)
-cargo install --locked --git https://github.com/prasannakumarjl/codecurator --tag v0.1.0 curator_cli
+cargo install --locked --git https://github.com/prasannakumarjl/codecurator --tag v0.1.1 curator_cli
 ```
 
 The install scripts download the binary for your machine from
