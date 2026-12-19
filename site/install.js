@@ -1,10 +1,12 @@
 // The landing page's installer: pick a stack and a place to use Curator, get the exact steps.
 // State lives in the URL (?stack=flutter&use=vscode) so a link can open the right steps.
 (() => {
-  const VERSION = "v0.1.2";
+  // The release this page was last updated for. On load the page asks GitHub for the newest
+  // release and uses that instead, so versions and download links follow each release.
+  let VERSION = "v0.1.3";
   const REPO = "prasannakumarjl/codecurator";
   const SITE = "https://prasannakumarjl.github.io/codecurator";
-  const RELEASE = `https://github.com/${REPO}/releases/download/${VERSION}`;
+  const release = () => `https://github.com/${REPO}/releases/download/${VERSION}`;
 
   const STACKS = [
     { id: "react", label: "React · RN · Next", js: true, dir: "src" },
@@ -41,7 +43,7 @@
     { id: "unix", label: "macOS / Linux", code: `curl -fsSL ${SITE}/install.sh | sh` },
     { id: "windows", label: "Windows", code: `irm ${SITE}/install.ps1 | iex`, shell: "PowerShell" },
     { id: "node", label: "npm (global)", code: "npm i -g codecurator" },
-    { id: "cargo", label: "Cargo", code: `cargo install --locked --git https://github.com/${REPO} --tag ${VERSION} curator_cli` },
+    { id: "cargo", label: "Cargo", get code() { return `cargo install --locked --git https://github.com/${REPO} --tag ${VERSION} curator_cli`; } },
   ];
 
   const os = (() => {
@@ -162,15 +164,17 @@
     } else if (use === "cursor") {
       out.push(step("Add the extension to Cursor",
         p("Download it, then in Cursor run ", c("Extensions: Install from VSIX…"), " from the command palette (⇧⌘P / Ctrl+Shift+P)."),
-        el("div", { class: "buttons" }, button("Download curator-vscode.vsix", `${RELEASE}/curator-vscode.vsix`, true))));
+        el("div", { class: "buttons" }, button("Download curator-vscode.vsix", `${release()}/curator-vscode.vsix`, true))));
       out.push(step("Curate every file the agent edits",
         p("Adds the after-edit hook and writes Curator's layout into Cursor's rules."),
         code("curator hooks install --cursor\ncurator rules export --target cursor")));
     } else if (use === "jetbrains") {
       out.push(step("Add the plugin",
-        p("Download it, then ", c("Settings → Plugins → ⚙ → Install Plugin from Disk…"),
-          ". Works in IntelliJ IDEA, WebStorm, Android Studio, PyCharm, GoLand and every other JetBrains IDE. Marketplace listing coming soon."),
-        el("div", { class: "buttons" }, button(`Download curator-jetbrains-${VERSION.slice(1)}.zip`, `${RELEASE}/curator-jetbrains-${VERSION.slice(1)}.zip`, true))));
+        p("In your IDE: ", c("Settings → Plugins → Marketplace"), ", search for ", c("Curator"),
+          " and install. Works in IntelliJ IDEA, WebStorm, Android Studio, PyCharm, GoLand and every other JetBrains IDE."),
+        el("div", { class: "buttons" },
+          button("JetBrains Marketplace", "https://plugins.jetbrains.com/plugin/37480", true),
+          button(`Download curator-jetbrains-${VERSION.slice(1)}.zip`, `${release()}/curator-jetbrains-${VERSION.slice(1)}.zip`))));
     } else if (use === "claude") {
       out.push(step("Add the plugin in Claude Code",
         p("Type these in Claude Code. Every file Claude edits is curated, and Claude gets outline, map, context and why tools."),
@@ -259,4 +263,22 @@ jobs:
   }));
 
   render();
+  showVersion();
+
+  // ---- the newest release (prereleases included, as install.sh does)
+  function showVersion() {
+    document.querySelectorAll("[data-version]").forEach((n) => { n.textContent = VERSION; });
+    document.querySelectorAll("[data-version-link]").forEach((a) => { a.href = `https://github.com/${REPO}/releases/tag/${VERSION}`; });
+  }
+  fetch(`https://api.github.com/repos/${REPO}/releases?per_page=1`, { headers: { Accept: "application/vnd.github+json" } })
+    .then((r) => (r.ok ? r.json() : []))
+    .then((list) => {
+      const tag = list[0] && list[0].tag_name;
+      if (/^v\d+\.\d+\.\d+$/.test(tag || "") && tag !== VERSION) {
+        VERSION = tag;
+        render();
+        showVersion();
+      }
+    })
+    .catch(() => { /* offline or rate-limited: keep the built-in version */ });
 })();

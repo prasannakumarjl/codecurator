@@ -24,7 +24,9 @@ Marketplace, tick "Publish this Action to the GitHub Marketplace" when editing t
 1. Set the version everywhere: `Cargo.toml` (`[workspace.package]`), `packages/*/package.json`,
    `packs/*/package.json`, `npm/codecurator/package.json` (and its `optionalDependencies`), the plugins'
    `codecurator` dependency, `packages/jetbrains/build.gradle.kts`, `.claude-plugin` and
-   `packages/claude-code-plugin/.claude-plugin/plugin.json`.
+   `packages/claude-code-plugin/.claude-plugin/plugin.json`, and the website's built-in version
+   (`let VERSION` in `site/install.js`; a test checks it). The live site asks GitHub for the newest release,
+   so its version badge and download links follow each release without a redeploy.
 2. Write `docs/releases/vX.Y.Z.md`.
 3. Commit, then `git tag vX.Y.Z && git push origin main vX.Y.Z`.
 4. Actions → release: when the builds pass, approve the `release` environment. The job creates the GitHub
