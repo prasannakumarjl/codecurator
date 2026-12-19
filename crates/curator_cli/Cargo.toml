@@ -21,3 +21,8 @@ ignore.workspace = true
 rayon.workspace = true
 serde_json.workspace = true
 similar.workspace = true
+
+# musl's allocator is slow when many threads allocate at once (every file runs in parallel):
+# the Linux release binaries use mimalloc instead.
+[target.'cfg(target_env = "musl")'.dependencies]
+mimalloc = { version = "0.1", default-features = false }

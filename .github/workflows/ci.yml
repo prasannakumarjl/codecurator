@@ -38,8 +38,15 @@ jobs:
       - run: bench/fetch.sh
       - run: cargo build --release -p curator_cli -p curator_bench
       - run: target/release/curator_bench --curator target/release/curator --corpus-dir bench/corpus --json bench-results.json
+      # The npm package ships the musl build on Linux: hold it to the same budgets.
+      - name: musl build (what users install)
+        run: |
+          sudo apt-get update && sudo apt-get install -y musl-tools
+          rustup target add x86_64-unknown-linux-musl
+          CC_x86_64_unknown_linux_musl=musl-gcc cargo build --release --locked -p curator_cli --target x86_64-unknown-linux-musl
+      - run: target/release/curator_bench --curator target/x86_64-unknown-linux-musl/release/curator --corpus-dir bench/corpus --json bench-results-musl.json
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: bench-results
-          path: bench-results.json
+          path: bench-results*.json
