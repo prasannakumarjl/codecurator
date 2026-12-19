@@ -391,10 +391,10 @@
     </div>
     <div class="evidence">
       <h3>Files with no shared layout, in three well-run open-source apps</h3>
-      <p>Measured with <code>curator report</code> (Curator 0.1.0), default settings, tests excluded. These teams use linters and reviews; no tool gave them a layout.</p>
-      <div class="bar"><div><b>Bluesky</b><small>social app · 2,256 files</small></div><div class="meter"><i style="width:59%"></i></div><em>59%</em></div>
-      <div class="bar"><div><b>Mattermost Mobile</b><small>2,814 files</small></div><div class="meter"><i style="width:71%"></i></div><em>71%</em></div>
-      <div class="bar"><div><b>Dub</b><small>web app · 1,546 files</small></div><div class="meter"><i style="width:77%"></i></div><em>77%</em></div>
+      <p>Measured with <code>curator report</code> (<span data-report="version">Curator 0.1.0</span>), default settings, tests excluded. These teams use linters and reviews; no tool gave them a layout.</p>
+      <div class="bar" data-app="bluesky"><div><b>Bluesky</b><small>social app · <span data-f="files">2,256</span> files</small></div><div class="meter"><i data-f="bar" style="width:59%"></i></div><em data-f="pct">59%</em></div>
+      <div class="bar" data-app="mattermost"><div><b>Mattermost Mobile</b><small><span data-f="files">2,814</span> files</small></div><div class="meter"><i data-f="bar" style="width:71%"></i></div><em data-f="pct">71%</em></div>
+      <div class="bar" data-app="dub"><div><b>Dub</b><small>web app · <span data-f="files">1,546</span> files</small></div><div class="meter"><i data-f="bar" style="width:77%"></i></div><em data-f="pct">77%</em></div>
     </div>
   </div>
 </section>
@@ -533,9 +533,9 @@ loaded for its side effects; level `aggressive` removes it</pre></div></figure><
         <table>
           <thead><tr><th>App</th><th>Folder</th><th class="num">Files</th><th class="num">Whole folder</th></tr></thead>
           <tbody>
-            <tr><td>Bluesky</td><td><code>src</code></td><td class="num">2,256</td><td class="num">0.29 s</td></tr>
-            <tr><td>Mattermost Mobile</td><td><code>app</code></td><td class="num">2,814</td><td class="num">0.38 s</td></tr>
-            <tr><td>Dub</td><td><code>apps/web</code></td><td class="num">1,546</td><td class="num">0.18 s</td></tr>
+            <tr data-app="bluesky"><td>Bluesky</td><td><code>src</code></td><td class="num" data-f="files">2,256</td><td class="num" data-f="time">0.29 s</td></tr>
+            <tr data-app="mattermost"><td>Mattermost Mobile</td><td><code>app</code></td><td class="num" data-f="files">2,814</td><td class="num" data-f="time">0.38 s</td></tr>
+            <tr data-app="dub"><td>Dub</td><td><code>apps/web</code></td><td class="num" data-f="files">1,546</td><td class="num" data-f="time">0.18 s</td></tr>
           </tbody>
         </table>
       </div>
@@ -549,7 +549,7 @@ loaded for its side effects; level `aggressive` removes it</pre></div></figure><
       <div>
         <h3>Method</h3>
         <ul>
-          <li>Table: one run each of <code>curator report</code>, Curator 0.1.0 on an Apple Silicon Mac, default settings, tests excluded.</li>
+          <li data-report="method">Table: one run each of <code>curator report</code>, Curator 0.1.0 on an Apple Silicon Mac, default settings, tests excluded.</li>
           <li>Budgets: every push to <code>main</code> runs <code>curator_bench</code> on a GitHub-hosted runner, five runs per case, and the build fails if a budget is exceeded.</li>
           <li>The three apps are pinned to fixed commits in <a href="https://github.com/prasannakumarjl/codecurator/blob/main/bench/budgets.json"><code>bench/budgets.json</code></a>.</li>
         </ul>
@@ -611,11 +611,11 @@ target/release/curator_bench --curator target/release/curator --corpus-dir bench
       <p class="lead">Every channel below is released. Statuses are kept current with each release.</p>
     </div>
     <div class="eco">
-      <a href="https://www.npmjs.com/package/codecurator"><div class="row1"><b>CLI</b><em class="status ok">Available</em></div><span>npm <code>codecurator</code>, prebuilt for macOS, Linux and Windows</span></a>
+      <a href="https://www.npmjs.com/package/codecurator"><div class="row1"><b>CLI</b><em data-channel="npm" class="status ok">Available</em></div><span>npm <code>codecurator</code>, prebuilt for macOS, Linux and Windows</span></a>
       <a href="#install"><div class="row1"><b>One-line installers</b><em class="status ok">Available</em></div><span>curl and PowerShell, checksums verified; Cargo from source</span></a>
-      <a href="https://marketplace.visualstudio.com/items?itemName=codecurator.curator"><div class="row1"><b>VS Code</b><em class="status ok">Available</em></div><span>Visual Studio Marketplace</span></a>
-      <a href="https://plugins.jetbrains.com/plugin/37480"><div class="row1"><b>JetBrains IDEs</b><em class="status ok">Available</em></div><span>IntelliJ IDEA, WebStorm, Android Studio and more</span></a>
-      <a href="https://open-vsx.org/extension/codecurator/curator"><div class="row1"><b>Open VSX</b><em class="status review">In review</em></div><span>For Cursor, VSCodium and Windsurf; use the VSIX meanwhile</span></a>
+      <a href="https://marketplace.visualstudio.com/items?itemName=codecurator.curator"><div class="row1"><b>VS Code</b><em data-channel="vscode" class="status ok">Available</em></div><span>Visual Studio Marketplace</span></a>
+      <a href="https://plugins.jetbrains.com/plugin/37480"><div class="row1"><b>JetBrains IDEs</b><em data-channel="jetbrains" class="status ok">Available</em></div><span>IntelliJ IDEA, WebStorm, Android Studio and more</span></a>
+      <a href="https://open-vsx.org/extension/codecurator/curator"><div class="row1"><b>Open VSX</b><em data-channel="openvsx" class="status review">In review</em></div><span data-channel-note="openvsx">For Cursor, VSCodium and Windsurf; use the VSIX meanwhile</span></a>
       <a href="?stack=react&amp;use=claude#install"><div class="row1"><b>Claude Code</b><em class="status ok">Available</em></div><span>Plugin: after-edit hook, MCP tools and a skill</span></a>
       <a href="https://www.npmjs.com/package/prettier-plugin-curator"><div class="row1"><b>Prettier</b><em class="status ok">Available</em></div><span><code>prettier-plugin-curator</code></span></a>
       <a href="https://www.npmjs.com/package/eslint-plugin-curator"><div class="row1"><b>ESLint</b><em class="status ok">Available</em></div><span><code>eslint-plugin-curator</code></span></a>
@@ -694,6 +694,30 @@ target/release/curator_bench --curator target/release/curator --corpus-dir bench
       setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1600);
     } catch { /* clipboard blocked: the text stays selectable */ }
   }));
+
+  // The release report (report.json), regenerated by the Pages workflow after every release:
+  // `curator report` on the benchmark apps with that release, and each channel's version.
+  fetch("report.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((rep) => {
+    if (!rep || !Array.isArray(rep.apps)) return;
+    const n = (x) => x.toLocaleString("en-US");
+    for (const a of rep.apps) document.querySelectorAll(`[data-app="${a.name}"]`).forEach((row) => {
+      const set = (f, v) => row.querySelectorAll(`[data-f="${f}"]`).forEach((e) => { e.textContent = v; });
+      set("files", n(a.files)); set("pct", a.unorganisedPct + "%"); set("time", (a.ms / 1000).toFixed(2) + " s");
+      row.querySelectorAll('[data-f="bar"]').forEach((e) => { e.style.width = a.unorganisedPct + "%"; });
+    });
+    document.querySelectorAll('[data-report="version"]').forEach((e) => { e.textContent = "Curator " + rep.version; });
+    const method = document.querySelector('[data-report="method"]');
+    if (method) {
+      method.replaceChildren("Table: fastest of " + rep.runs + " runs of ", Object.assign(document.createElement("code"), { textContent: "curator report" }),
+        ", Curator " + rep.version + " on a " + rep.machine + ", " + rep.generated + ", default settings, tests excluded. Regenerated after every release.");
+    }
+    for (const [ch, v] of Object.entries(rep.channels || {})) {
+      if (!v) continue;
+      document.querySelectorAll(`[data-channel="${ch}"]`).forEach((e) => { e.className = "status ok"; e.textContent = "v" + v; });
+      const note = document.querySelector(`[data-channel-note="${ch}"]`);
+      if (note) note.textContent = "For Cursor, VSCodium and Windsurf";
+    }
+  }).catch(() => { /* no report: the built-in numbers stay */ });
 
   // Highlight the section in view
   const links = [...top.querySelectorAll('.links a[href^="#"]')];

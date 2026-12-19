@@ -35,3 +35,12 @@ Marketplace, tick "Publish this Action to the GitHub Marketplace" when editing t
 
 Actions → release → **Run workflow** builds every platform, the VS Code extension and the JetBrains plugin
 without publishing: use it to check a release before tagging.
+
+## The website after a release
+
+Nothing to do by hand. When the release workflow succeeds, the Pages workflow runs again: it downloads
+the new release's Linux binary (checksum verified), fetches the benchmark apps (`bench/fetch.sh`), runs
+`node scripts/site-report.mjs` and deploys the site with `report.json`. The page fills its numbers
+(files, unorganised %, time) and the channel statuses (npm, VS Code, Open VSX, JetBrains) from it. It
+also runs daily, so statuses that wait on a review catch up. If the report step fails, the site deploys
+with its built-in numbers. To regenerate it by hand: Actions → pages → Run workflow.

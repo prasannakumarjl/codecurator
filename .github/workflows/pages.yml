@@ -1,10 +1,19 @@
 name: pages
 # The landing page (site/) and the playground (packages/playground, at /playground/) on GitHub Pages.
 # Runs only once the repository is public and Pages is set to "GitHub Actions".
+# Also after every successful release, so the site's release report (report.json: `curator report` on the
+# benchmark apps with the new release, and each channel's version) follows each release, and daily.
 on:
   push:
     branches: [main]
-    paths: ["site/**", "packages/playground/**", "crates/curator_core/**", "crates/curator_wasm/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "packages/playground/**", "crates/curator_core/**", "crates/curator_wasm/**", ".github/workflows/pages.yml",
+            "scripts/site-report.mjs", "bench/budgets.json"]
+  workflow_run:
+    workflows: [release]
+    types: [completed]
+  # Daily, so channel statuses (Open VSX, JetBrains reviews) catch up without a release.
+  schedule:
+    - cron: "17 6 * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,7 +24,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: ${{ !github.event.repository.private }}
+    if: ${{ !github.event.repository.private && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,6 +41,21 @@ jobs:
           cp -R site/. _site/
           cp packages/playground/index.html packages/playground/curator.js packages/playground/favicon.svg _site/playground/
           cp target/wasm32-unknown-unknown/release/curator_wasm.wasm _site/playground/curator.wasm
+      # The release report. If any of it fails, the site deploys without it and shows its built-in numbers.
+      - name: Release report
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release list -R "$GITHUB_REPOSITORY" --limit 1 --json tagName -q '.[0].tagName')
+          mkdir -p "$RUNNER_TEMP/curator" && cd "$RUNNER_TEMP/curator"
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p "curator-$tag-x86_64-unknown-linux-musl.tar.gz" -p SHA256SUMS.txt
+          grep " curator-$tag-x86_64-unknown-linux-musl.tar.gz\$" SHA256SUMS.txt | sha256sum -c -
+          tar -xzf "curator-$tag-x86_64-unknown-linux-musl.tar.gz"
+          bin=$(find "$RUNNER_TEMP/curator" -type f -name curator | head -1)
+          cd "$GITHUB_WORKSPACE"
+          sh bench/fetch.sh
+          node scripts/site-report.mjs "$bin" bench/corpus _site/report.json
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
   deploy:
