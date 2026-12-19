@@ -708,8 +708,9 @@ target/release/curator_bench --curator target/release/curator --corpus-dir bench
     document.querySelectorAll('[data-report="version"]').forEach((e) => { e.textContent = "Curator " + rep.version; });
     const method = document.querySelector('[data-report="method"]');
     if (method) {
-      method.replaceChildren("Table: fastest of " + rep.runs + " runs of ", Object.assign(document.createElement("code"), { textContent: "curator report" }),
-        ", Curator " + rep.version + " on a " + rep.machine + ", " + rep.generated + ", default settings, tests excluded. Regenerated after every release.");
+      const code = (t) => Object.assign(document.createElement("code"), { textContent: t });
+      method.replaceChildren("Table: time is the fastest of " + rep.runs + " runs of ", code("curator check <folder>"), " (what the CI budget measures), files from ",
+        code("curator report"), "; Curator " + rep.version + " on a " + rep.machine + ", " + rep.generated + ", default settings, tests excluded. Regenerated after every release.");
     }
     for (const [ch, v] of Object.entries(rep.channels || {})) {
       if (!v) continue;

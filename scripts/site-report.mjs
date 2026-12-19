@@ -1,10 +1,11 @@
-// Writes the website's release report (report.json): the release version, `curator report` on the
-// benchmark apps (bench/budgets.json, pinned commits) run with that release's binary, and the version
-// each distribution channel serves. The page reads it on load; its built-in numbers are the fallback.
+// Writes the website's release report (report.json): the release version, and for each benchmark app
+// (bench/budgets.json, pinned commits) run with that release's binary: file counts from `curator report`
+// and the time of `curator check <folder>` (what the CI budget measures); plus the version each
+// distribution channel serves. The page reads it on load; its built-in numbers are the fallback.
 //
 // node scripts/site-report.mjs <curator binary> <corpus dir> <out file>
 // Needs the corpus (sh bench/fetch.sh). No dependencies (Node 20+).
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
@@ -26,12 +27,16 @@ const budgets = JSON.parse(readFileSync("bench/budgets.json", "utf8"));
 const apps = [];
 for (const c of budgets.corpus) {
   const cwd = join(corpusDir, c.name);
-  let best = Infinity, report = null;
+  const report = JSON.parse(
+    execFileSync(bin, ["report", "--json", "--no-history", c.path], { cwd, encoding: "utf8", maxBuffer: 64 << 20 }),
+  ).report;
+  // `check` exits 1 when files would change: that is expected here.
+  let best = Infinity;
   for (let i = 0; i < RUNS; i++) {
     const t = process.hrtime.bigint();
-    const json = execFileSync(bin, ["report", "--json", "--no-history", c.path], { cwd, encoding: "utf8", maxBuffer: 64 << 20 });
+    const r = spawnSync(bin, ["check", c.path], { cwd, stdio: "ignore" });
+    if (r.status !== 0 && r.status !== 1) throw new Error(`${c.name}: curator check exited ${r.status}`);
     best = Math.min(best, Number(process.hrtime.bigint() - t) / 1e6);
-    report = JSON.parse(json).report;
   }
   apps.push({
     name: c.name,
