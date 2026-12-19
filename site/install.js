@@ -3,7 +3,7 @@
 (() => {
   // The release this page was last updated for. On load the page asks GitHub for the newest
   // release and uses that instead, so versions and download links follow each release.
-  let VERSION = "v0.1.3";
+  let VERSION = "v0.1.4";
   const REPO = "prasannakumarjl/codecurator";
   const SITE = "https://prasannakumarjl.github.io/codecurator";
   const release = () => `https://github.com/${REPO}/releases/download/${VERSION}`;

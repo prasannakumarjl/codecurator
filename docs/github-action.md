@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0          # --changed compares against the base branch
-      - uses: prasannakumarjl/codecurator@v0.1.3   # or a local copy: ./path/to/curator
+      - uses: prasannakumarjl/codecurator@v0.1.4   # or a local copy: ./path/to/curator
         with:
           command: check          # or: report
           # paths: src app
@@ -25,7 +25,7 @@ with the start of the diff, and each warning an annotation at the line its messa
 curated text). On pull requests only changed files are checked unless `changed-only: "false"`. The step fails
 when a file would change or a warning remains, like `curator check` locally.
 
-Without `curator-path` and with no `curator` on `PATH`, a tagged version of the action (`@v0.1.3`) downloads that
+Without `curator-path` and with no `curator` on `PATH`, a tagged version of the action (`@v0.1.4`) downloads that
 release's prebuilt Linux x64 binary. On other runners, or from a branch, it builds the CLI from its own source with
 `cargo install` (about a minute on a GitHub runner; cache `~/.cargo` to speed it up).
 
