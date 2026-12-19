@@ -390,15 +390,6 @@
   .alt a { color: var(--violet-soft); text-decoration: none; } .alt a:hover { color: var(--white); }
 
   /* ================= ecosystem */
-  .eco { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; }
-  .eco > a, .eco > div { padding: 20px 22px; text-decoration: none; display: grid; gap: 5px; transition: background .15s; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-  .eco > :nth-child(-n+3) { border-top: 0; } .eco > :nth-child(3n+1) { border-left: 0; }
-  .eco > a:hover { background: rgba(148,163,184,.05); }
-  @media (max-width: 960px) { .eco { grid-template-columns: repeat(2, minmax(0, 1fr)); } .eco > * { border-left: 1px solid var(--line) !important; border-top: 1px solid var(--line) !important; } .eco > :nth-child(odd) { border-left: 0 !important; } .eco > :nth-child(-n+2) { border-top: 0 !important; } }
-  @media (max-width: 560px) { .eco { grid-template-columns: minmax(0, 1fr); } .eco > * { border-left: 0 !important; } .eco > :nth-child(2) { border-top: 1px solid var(--line) !important; } }
-  .eco .row1 { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .eco b { color: var(--white); font-weight: 600; font-size: 15px; }
-  .eco span { color: var(--muted); font-size: 13.5px; }
   .status { font: 600 10.5px var(--mono); padding: 3px 9px; border-radius: 99px; white-space: nowrap; font-style: normal; display: inline-flex; align-items: center; gap: 6px; }
   .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
   .status.ok { color: var(--green); background: rgba(34,197,94,.1); }
@@ -438,6 +429,253 @@
     .mcta .btn { flex: 1; padding: 11px 12px; }
     footer { padding-bottom: 100px; }
   }
+
+  /* ================================================================ redesign 3: layout and storytelling */
+
+  /* hero: hierarchy and a stronger primary action */
+  .hero { padding-top: 104px; }
+  .hero-copy { max-width: 560px; }
+  .tagline { margin-bottom: 26px; }
+  .hero h1 { font-size: clamp(42px, 6vw, 74px); }
+  .hero .lead { font-size: 18px; color: #B4BECD; max-width: 520px; }
+  .hero .buttons { margin-top: 38px; gap: 12px; }
+  .btn.cta { padding: 15px 24px; font-size: 16px; box-shadow: 0 0 0 1px rgba(167,139,250,.5), 0 1px 0 rgba(255,255,255,.22) inset, 0 14px 40px -10px rgba(139,92,246,.85); }
+  .btn.cta .arr { transition: transform .2s var(--ease); }
+  .btn.cta:hover .arr { transform: translateX(3px); }
+  .btn.ghost { background: transparent; }
+  .quick { margin-top: 22px; }
+  .meta { margin-top: 26px; }
+  .demo-caption { justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+  .demo-caption::before { display: none; }
+  .demo-steps { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 6px; }
+  .demo-steps li { padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--dim); font: 600 11px var(--mono); transition: all .3s var(--ease); }
+  .demo-steps li + li::before { content: "→"; margin: 0 8px 0 -10px; color: var(--line-3); }
+  .demo-steps li { position: relative; }
+  .demo-steps li.on { color: var(--white); border-color: var(--violet); background: rgba(139,92,246,.18); }
+  .demo-steps li[data-step="ok"].on { border-color: rgba(134,239,172,.6); background: rgba(134,239,172,.12); color: var(--green); }
+
+  /* problem: before / after minimaps */
+  .compare { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 20px; align-items: center; }
+  .side { margin: 0; padding: 20px; border-radius: var(--r-lg); border: 1px solid var(--line); background: linear-gradient(180deg, var(--ink), #0A0F1C); }
+  .side figcaption { margin-bottom: 16px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; font: 600 12px var(--mono); padding: 4px 10px; border-radius: 99px; }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill.bad { color: var(--red); background: rgba(251,113,133,.1); }
+  .pill.good { color: var(--green); background: rgba(134,239,172,.1); }
+  .pill code { font-size: inherit; background: none; border: 0; padding: 0; color: inherit; }
+  .side.after { border-color: rgba(139,92,246,.35); box-shadow: var(--shadow), 0 30px 80px -40px rgba(139,92,246,.45); }
+  .mfiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .mfile > span { display: block; font: 11px var(--mono); color: var(--dim); margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mlines { padding: 10px; border-radius: 10px; background: #070B14; border: 1px solid var(--line); display: grid; gap: 4px; }
+  .mlines i { display: block; height: 5px; border-radius: 3px; background: var(--c, var(--dim)); opacity: .85; }
+  [data-s="imports"] { --c: var(--dim); } [data-s="constants"] { --c: var(--muted); }
+  [data-s="store"], [data-s="effects"] { --c: var(--violet-soft); }
+  [data-s="state"], [data-s="handlers"] { --c: var(--cyan); }
+  [data-s="derived"], [data-s="render"] { --c: var(--amber); }
+  [data-s="return"] { --c: var(--surface); }
+  .compare-arrow { display: grid; place-items: center; }
+  .compare-arrow span { font: 600 12px var(--mono); color: var(--violet-soft); padding: 8px 14px; border-radius: 99px; border: 1px solid rgba(139,92,246,.4); background: rgba(139,92,246,.1); }
+  .compare-arrow span::after { content: " →"; }
+  .compare .legend { grid-column: 1 / -1; justify-content: center; margin: 4px 0 0; }
+  .illus { grid-column: 1 / -1; text-align: center; margin: 0; color: var(--dim); font-size: 12.5px; }
+  @media (max-width: 900px) {
+    .compare { grid-template-columns: minmax(0, 1fr); }
+    .compare-arrow span::after { content: " ↓"; }
+  }
+  @media (max-width: 480px) { .side { padding: 14px; } .mfiles { gap: 8px; } .mlines { padding: 7px; gap: 3px; } .mlines i { height: 4px; } }
+  /* the four problems: lighter, less boxed */
+  .problems { margin-top: 56px; background: none; box-shadow: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; overflow: visible; }
+  .problems > div { padding: 24px 24px 4px 0; }
+  .problems > div + div { border-left: 0; padding-left: 0; }
+  .problems h3 { margin-top: 10px; }
+  .problems p { font-size: 14px; }
+  @media (max-width: 960px) { .problems > div:nth-child(n+3) { border-top: 0; } }
+  @media (min-width: 561px) { .problems { gap: 0 32px; } }
+  .evidence { margin-top: 40px; }
+  .evidence-head { display: grid; gap: 4px; margin-bottom: 14px; }
+  .evidence-head p { margin: 0; color: var(--dim); font-size: 13.5px; }
+
+  /* features: one colour per feature, and a feature switcher */
+  .fnav { position: sticky; top: 76px; z-index: 5; display: flex; gap: 4px; width: max-content; max-width: 100%; margin: -16px 0 24px; padding: 4px;
+    border: 1px solid var(--line-2); border-radius: 12px; background: rgba(5,7,13,.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .fnav a { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border-radius: 9px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 14px; transition: background .15s, color .15s; }
+  .fnav a i { font: 700 11px var(--mono); font-style: normal; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; color: var(--black); background: var(--c); }
+  .fnav a:hover { color: var(--white); background: rgba(148,163,184,.08); }
+  .feature { scroll-margin-top: 140px; }
+  .feature .tag { color: var(--c-soft); }
+  .feature .panel { box-shadow: var(--shadow), inset 0 2px 0 var(--c); }
+  .feature + .feature { border-top: 1px solid var(--line); }
+  .ticks.row3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 900px) { .ticks.row3 { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+  .feature.wide > div:first-child { max-width: none; }
+  .feature.wide > div:first-child > p { max-width: 720px; }
+
+  /* AI: the agent's journey */
+  .journey { list-style: none; margin: 0 0 32px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; position: relative; }
+  .journey::before { content: ""; position: absolute; left: 10%; right: 10%; top: 22px; height: 2px; background: linear-gradient(90deg, var(--violet), var(--cyan) 60%, var(--amber)); opacity: .5; }
+  .journey li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 0 8px; }
+  .journey .i { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font: 700 15px var(--mono); color: var(--white);
+    background: var(--ink); border: 1px solid rgba(139,92,246,.55); box-shadow: 0 0 0 6px var(--black), 0 10px 30px -10px rgba(139,92,246,.7); margin-bottom: 8px; }
+  .journey li.agent .i { border-style: dashed; border-color: var(--line-3); color: var(--muted); box-shadow: 0 0 0 6px var(--black); }
+  .journey li.done .i { border-color: rgba(245,158,11,.7); color: var(--amber); box-shadow: 0 0 0 6px var(--black), 0 10px 30px -10px rgba(245,158,11,.6); }
+  .journey b { color: var(--white); font-size: 15.5px; }
+  .journey code, .journey small { font-size: 12px; color: var(--cyan); }
+  .journey small { color: var(--dim); font-family: Inter, sans-serif; }
+  @media (max-width: 760px) {
+    .journey { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .journey::before { left: 22px; right: auto; top: 22px; bottom: 22px; width: 2px; height: auto; background: linear-gradient(180deg, var(--violet), var(--cyan) 60%, var(--amber)); }
+    .journey li { flex-direction: row; text-align: left; gap: 14px; padding: 0; }
+    .journey .i { margin: 0; flex: none; }
+    .journey b { min-width: 104px; }
+  }
+  .ai-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
+  .ai-grid > .panel { align-self: start; }
+  .ai-grid .term .tbody { font-size: 13px; }
+  .ai-side { display: flex; flex-direction: column; gap: 14px; }
+  .hl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .hl > div { padding: 18px; border-radius: var(--r-lg); border: 1px solid var(--line); background: linear-gradient(180deg, rgba(34,211,238,.06), var(--ink) 60%); transition: border-color .2s, transform .2s var(--ease); }
+  .hl > div:hover { border-color: rgba(34,211,238,.4); transform: translateY(-2px); }
+  .hl .ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--cyan); background: rgba(34,211,238,.1); border: 1px solid rgba(34,211,238,.3); font: 700 15px var(--mono); margin-bottom: 12px; }
+  .hl h3, .also h3 { font-size: 15px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; }
+  .hl h3 code, .also h3 code { font-size: 11px; color: var(--cyan); background: rgba(34,211,238,.08); border: 1px solid rgba(34,211,238,.2); padding: 1px 6px; border-radius: 6px; font-weight: 400; }
+  .hl p, .also p { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+  .also { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .also > div { padding: 14px 16px; border-radius: var(--r); border: 1px dashed var(--line-2); }
+  @media (max-width: 560px) { .hl, .also { grid-template-columns: minmax(0, 1fr); } }
+  .ai-side .note { margin: 0; }
+
+  /* workflow: compact tool strip, then real configuration */
+  .flow { gap: 0; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: var(--ink); }
+  .flow .tool { border: 0; border-radius: 0; box-shadow: none; background: none; }
+  .flow .tool + .tool { border-left: 1px solid var(--line); }
+  .flow .tool:hover { transform: none; background: rgba(148,163,184,.03); }
+  .flow .tool p { font-size: 13.5px; }
+  .flow .tool.me { background: linear-gradient(180deg, rgba(139,92,246,.18), rgba(139,92,246,.04)); }
+  @media (max-width: 960px) { .flow .tool:nth-child(3) { border-left: 0; } .flow .tool:nth-child(n+3) { border-top: 1px solid var(--line); } }
+  @media (max-width: 560px) { .flow .tool + .tool { border-left: 0; border-top: 1px solid var(--line); } }
+  .wf-code { margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  @media (max-width: 960px) { .wf-code { grid-template-columns: minmax(0, 1fr); } }
+  .wf-code .panel figcaption b { color: var(--white); }
+
+  /* performance: the numbers against the budget */
+  .race { padding: 24px 26px 18px; border: 1px solid var(--line); border-radius: var(--r-lg); background: linear-gradient(180deg, var(--ink), #0A0F1C); box-shadow: var(--shadow); }
+  .race-head { display: flex; justify-content: space-between; gap: 10px; font: 600 11.5px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
+  .budget-key { color: var(--amber); text-transform: none; letter-spacing: 0; }
+  .lane { display: grid; grid-template-columns: 170px minmax(0, 1fr) 120px; gap: 20px; align-items: center; padding: 16px 0; border-top: 1px solid var(--line); }
+  .lane-label b { display: block; color: var(--white); font-size: 15px; }
+  .lane-label small { color: var(--dim); font-size: 12.5px; }
+  .lane-label small code { font-size: 11px; background: none; border: 0; padding: 0; color: var(--dim); }
+  .track { position: relative; height: 12px; border-radius: 99px; background: rgba(148,163,184,.08); }
+  .track::after { content: ""; position: absolute; right: 0; top: -8px; bottom: -8px; width: 0; border-right: 2px dashed rgba(245,158,11,.7); }
+  .track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--violet), var(--cyan)); box-shadow: 0 0 20px -2px rgba(34,211,238,.5); transition: width .8s var(--ease); }
+  .lane .big { font: 700 clamp(30px, 3.4vw, 42px)/1 var(--mono); letter-spacing: -.04em; text-align: right;
+    background: linear-gradient(180deg, #fff, #C4B5FD); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .scale { display: grid; grid-template-columns: 170px minmax(0, 1fr) 120px; column-gap: 20px; font: 11px var(--mono); color: var(--dim); }
+  .scale span { grid-row: 1; }
+  .scale span:nth-child(1) { grid-column: 2; justify-self: start; }
+  .scale span:nth-child(2) { grid-column: 2; justify-self: start; margin-left: 25%; transform: translateX(-50%); }
+  .scale span:nth-child(3) { grid-column: 2; justify-self: center; }
+  .scale span:nth-child(4) { grid-column: 2; justify-self: end; margin-right: 25%; transform: translateX(50%); }
+  .scale span:nth-child(5) { grid-column: 2; justify-self: end; color: var(--amber); }
+  @media (max-width: 640px) {
+    .race { padding: 18px 18px 12px; }
+    .lane { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; }
+    .lane .track { grid-column: 1 / -1; grid-row: 2; }
+    .lane .big { font-size: 30px; }
+    .scale { grid-template-columns: minmax(0, 1fr); } .scale span { grid-column: 1 !important; }
+  }
+  .perf { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .mlist { margin: 0; padding: 0; list-style: none; counter-reset: m; display: grid; gap: 12px; }
+  .mlist li { counter-increment: m; position: relative; padding-left: 34px; color: var(--muted); font-size: 14px; }
+  .mlist li::before { content: counter(m); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center;
+    font: 700 11px var(--mono); color: var(--violet-soft); background: rgba(139,92,246,.12); border: 1px solid rgba(139,92,246,.3); }
+
+  /* safety: the gate */
+  .gate { margin-bottom: 28px; padding: 28px; border-radius: var(--r-lg); border: 1px solid var(--line); background: linear-gradient(180deg, var(--ink), #0A0F1C); box-shadow: var(--shadow); }
+  .gate-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .gate-steps li { position: relative; padding: 16px 16px 18px; border-radius: var(--r); border: 1px solid var(--line-2); background: rgba(5,7,13,.5); display: grid; gap: 4px; }
+  .gate-steps li + li::before { content: "→"; position: absolute; left: -14px; top: 50%; transform: translate(-50%, -50%); color: var(--cyan); font: 600 14px var(--mono); }
+  .gate-steps .i { font: 700 11px var(--mono); color: var(--cyan); }
+  .gate-steps b { color: var(--white); font-size: 15.5px; }
+  .gate-steps small { color: var(--dim); font-size: 13px; }
+  .gate-steps li.apply { border-color: rgba(134,239,172,.45); background: rgba(134,239,172,.06); }
+  .gate-steps li.apply .i { color: var(--green); }
+  .gate-out { margin-top: 18px; display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: var(--r); border: 1px solid rgba(245,158,11,.45); background: rgba(245,158,11,.08); }
+  .gate-out p { margin: 0; color: #FCD9A0; font-size: 15px; }
+  .gate-out b { color: var(--amber); }
+  .gate-out .drop { width: 26px; height: 26px; flex: none; border-radius: 8px; border: 1px solid rgba(245,158,11,.6); display: grid; place-items: center; }
+  .gate-out .drop::before { content: "↺"; color: var(--amber); font: 700 14px var(--mono); }
+  @media (max-width: 900px) {
+    .gate { padding: 18px; }
+    .gate-steps { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .gate-steps li { grid-template-columns: auto auto 1fr; align-items: baseline; gap: 10px; }
+    .gate-steps li + li::before { content: "↓"; left: 24px; top: -10px; transform: translate(-50%, -50%); }
+    .gate-steps small { justify-self: end; text-align: right; }
+  }
+  @media (max-width: 480px) { .gate-steps li { grid-template-columns: auto 1fr; } .gate-steps small { grid-column: 2; justify-self: start; text-align: left; } }
+  .principle { padding: 22px; }
+  .principle.key { border-color: rgba(245,158,11,.45); background: linear-gradient(180deg, rgba(245,158,11,.08), var(--ink) 60%); }
+  .principle.key .num { color: var(--amber); background: rgba(245,158,11,.1); border-color: rgba(245,158,11,.35); }
+
+  /* install: two kinds of selector, a clear active state, prominent commands */
+  .pick > span { display: inline-flex; align-items: center; gap: 8px; }
+  .pick > span i { font-style: normal; width: 18px; height: 18px; border-radius: 6px; display: grid; place-items: center; font-size: 10px; color: var(--violet-soft); background: rgba(139,92,246,.14); }
+  .chip[aria-pressed="true"] { background: var(--violet); border-color: var(--violet); color: #fff; box-shadow: 0 6px 20px -8px rgba(139,92,246,.9); }
+  .chip[aria-pressed="true"]::before { content: "✓ "; font-weight: 700; }
+  .pick.use .chip { border-radius: 10px; padding: 8px 14px; background: rgba(5,7,13,.5); border-color: var(--line-2); }
+  .pick.use .chip[aria-pressed="true"] { background: rgba(34,211,238,.12); border-color: var(--cyan); color: var(--white); box-shadow: inset 0 -2px 0 var(--cyan); }
+  .pick.use .chip[aria-pressed="true"]::before { color: var(--cyan); }
+  .installer .code { background: #04060B; border-color: var(--line-3); box-shadow: 0 20px 40px -24px rgba(0,0,0,.9); }
+  .installer .code pre { font-size: 14.5px; padding-top: 16px; padding-bottom: 16px; }
+  .installer .code::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 2px; border-radius: 2px; background: var(--green); opacity: .7; }
+
+  /* ecosystem: grouped, rows instead of equal cards */
+  .eco { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; background: none; border: 0; box-shadow: none; overflow: visible; }
+  @media (max-width: 860px) { .eco { grid-template-columns: minmax(0, 1fr); } }
+  .group { border: 1px solid var(--line); border-radius: var(--r-lg); background: linear-gradient(180deg, var(--ink), #0A0F1C); overflow: hidden; }
+  .group h3 { display: flex; align-items: center; gap: 10px; padding: 16px 18px; font-size: 13px; font-family: var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); }
+  .gi { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font: 700 12px var(--mono); text-transform: none; letter-spacing: 0; color: var(--gc); background: color-mix(in srgb, var(--gc) 12%, transparent); border: 1px solid color-mix(in srgb, var(--gc) 35%, transparent); }
+  .g-cli { --gc: var(--green); } .g-ed { --gc: var(--violet-soft); } .g-ai { --gc: var(--cyan); } .g-tools { --gc: var(--amber); }
+  .group > a, .group > div { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 18px; text-decoration: none; transition: background .15s; }
+  .group > a + a, .group > a + div, .group > div + a, .group > div + div { border-top: 1px solid var(--line); }
+  .group > a:hover { background: rgba(148,163,184,.05); }
+  .group .nm { display: grid; gap: 2px; min-width: 0; }
+  .group .nm b { color: var(--white); font-weight: 600; font-size: 15px; }
+  .group .nm span { color: var(--muted); font-size: 13.5px; }
+  .group > a::after { content: "→"; color: var(--dim); margin-left: -4px; transition: transform .15s, color .15s; }
+  .group > a:hover::after { color: var(--white); transform: translateX(2px); }
+
+  /* final */
+  .final { padding: 150px 0 160px; }
+  .final-mark { display: inline-grid; place-items: center; width: 96px; height: 96px; border-radius: 26px; margin-bottom: 26px;
+    background: linear-gradient(180deg, var(--ink-3), var(--ink)); border: 1px solid var(--line-2); box-shadow: 0 0 0 10px rgba(139,92,246,.06), 0 30px 80px -20px rgba(139,92,246,.7); }
+  .final-mark .mark { width: 48px; height: auto; }
+  .final-tag { margin: 0 0 14px !important; font: 600 13px var(--mono) !important; color: var(--cyan) !important; letter-spacing: .06em; }
+  .final .buttons { gap: 12px; }
+
+  /* overall: calmer density */
+  .head { margin-bottom: 64px; }
+  @media (max-width: 760px) { .head { margin-bottom: 40px; } .hero { padding-top: 48px; } .fnav { top: 72px; } }
+  .lane { grid-template-columns: 170px minmax(0, 1fr) 150px; } .scale { grid-template-columns: 170px minmax(0, 1fr) 150px; }
+  .lane .big { white-space: nowrap; }
+  .feature.reverse { grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); }
+  @media (max-width: 1040px) { .feature.reverse { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) { .lane { grid-template-columns: minmax(0, 1fr) auto; } .scale { grid-template-columns: minmax(0, 1fr); } }
+  .hero h1 { font-size: clamp(40px, 5.3vw, 66px); }
+  .hero-copy { max-width: 600px; }
+  .demo-steps li + li::before { content: none; }
+  .pick > span { line-height: 1.2; padding-top: 9px; }
+  @media (max-width: 720px) { .pick > span { padding-top: 0; } }
+  @media (max-width: 560px) { .code .copy { font-size: 0; gap: 0; padding: 7px; } .code pre { padding-right: 52px; } }
+  @media (max-width: 560px) {
+    .problems { overflow-x: auto; border-top: 0; margin-top: 40px; }
+    .problems > div { padding: 20px; }
+    .budgets > div { padding: 12px 16px; } .budgets b { font-size: 18px; } .budgets span { font-size: 13px; }
+  }
+  .mlines i[data-s="effects"], .legend [data-s="effects"]::before { opacity: .5; }
+  .mlines i[data-s="handlers"], .legend [data-s="handlers"]::before { opacity: .5; }
+  .mlines i[data-s="render"], .legend [data-s="render"]::before { opacity: .5; }
+  .mlines i[data-s="constants"] { opacity: .5; }
 </style>
 </head>
 <body>
@@ -471,14 +709,14 @@
 <div class="hero">
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap">
-    <div>
+    <div class="hero-copy">
       <p class="tagline">No more chaos.</p>
       <h1>A codebase humans and AI can navigate.</h1>
       <p class="lead">Curator brings order to your codebase. It organises source files into one predictable structure, safely
       removes unused code, and keeps notes and TODOs connected to the code they belong to.</p>
       <div class="buttons">
-        <a class="btn primary big" href="playground/">Try it in the browser</a>
-        <a class="btn big" href="https://github.com/prasannakumarjl/codecurator">
+        <a class="btn primary big cta" href="playground/">Try it in the browser <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn big ghost" href="https://github.com/prasannakumarjl/codecurator">
           <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
           View on GitHub</a>
       </div>
@@ -487,12 +725,14 @@
         <a href="#install">Other ways to install ↓</a>
       </div>
       <p class="meta"><a class="ver" data-version-link href="https://github.com/prasannakumarjl/codecurator/releases"><b data-version>v0.1.4</b> release notes</a><span><b>Free &amp; open source</b> · MIT licence</span></p>
-      <p class="sig">Organise. Clean. Curate.</p>
     </div>
     <div class="hero-demo">
       <div data-curator-demo></div>
       <noscript><p class="demo-caption">Enable JavaScript to see the animation, or try the <a href="playground/">playground</a>.</p></noscript>
-      <p class="demo-caption">Real output: one run of <code>curator</code> on this component.</p>
+      <div class="demo-caption">
+        <ol class="demo-steps" aria-hidden="true"><li data-step="before">before</li><li data-step="run">curator</li><li data-step="ok">curated</li></ol>
+        <span>Real output: one run of <code>curator</code> on this component.</span>
+      </div>
     </div>
   </div>
 </div>
@@ -505,6 +745,21 @@
       <p class="lead">Formatters settled whitespace and quotes. Nothing settled where things go. Over time, structure drifts with every
       developer and every AI tool that touches the code.</p>
     </div>
+    <div class="compare">
+      <figure class="side before">
+        <figcaption><span class="pill bad">Without a shared layout</span></figcaption>
+        <div class="mfiles"><div class="mfile"><span>OrderCard.tsx</span><div class="mlines"><i data-s="imports" style="width:81%"></i><i data-s="imports" style="width:55%"></i><i data-s="imports" style="width:62%"></i><i data-s="handlers" style="width:38%"></i><i data-s="handlers" style="width:46%"></i><i data-s="handlers" style="width:70%"></i><i data-s="state" style="width:62%"></i><i data-s="state" style="width:81%"></i><i data-s="effects" style="width:81%"></i><i data-s="effects" style="width:55%"></i><i data-s="effects" style="width:62%"></i><i data-s="constants" style="width:67%"></i><i data-s="derived" style="width:81%"></i><i data-s="return" style="width:70%"></i><i data-s="return" style="width:38%"></i><i data-s="return" style="width:46%"></i><i data-s="return" style="width:70%"></i></div></div><div class="mfile"><span>ProfileScreen.tsx</span><div class="mlines"><i data-s="imports" style="width:62%"></i><i data-s="imports" style="width:81%"></i><i data-s="imports" style="width:55%"></i><i data-s="effects" style="width:50%"></i><i data-s="effects" style="width:92%"></i><i data-s="effects" style="width:88%"></i><i data-s="state" style="width:55%"></i><i data-s="state" style="width:62%"></i><i data-s="render" style="width:44%"></i><i data-s="render" style="width:67%"></i><i data-s="store" style="width:55%"></i><i data-s="store" style="width:62%"></i><i data-s="handlers" style="width:88%"></i><i data-s="handlers" style="width:50%"></i><i data-s="handlers" style="width:92%"></i><i data-s="return" style="width:81%"></i><i data-s="return" style="width:55%"></i><i data-s="return" style="width:62%"></i><i data-s="return" style="width:81%"></i></div></div><div class="mfile"><span>useCart.ts</span><div class="mlines"><i data-s="constants" style="width:67%"></i><i data-s="imports" style="width:81%"></i><i data-s="imports" style="width:55%"></i><i data-s="imports" style="width:62%"></i><i data-s="effects" style="width:92%"></i><i data-s="effects" style="width:88%"></i><i data-s="effects" style="width:50%"></i><i data-s="store" style="width:62%"></i><i data-s="store" style="width:81%"></i><i data-s="state" style="width:38%"></i><i data-s="state" style="width:46%"></i><i data-s="derived" style="width:46%"></i><i data-s="handlers" style="width:38%"></i><i data-s="handlers" style="width:46%"></i><i data-s="handlers" style="width:70%"></i><i data-s="return" style="width:88%"></i><i data-s="return" style="width:50%"></i><i data-s="return" style="width:92%"></i><i data-s="return" style="width:88%"></i></div></div></div>
+      </figure>
+      <div class="compare-arrow" aria-hidden="true"><span>curator</span></div>
+      <figure class="side after">
+        <figcaption><span class="pill good">After <code>curator</code></span></figcaption>
+        <div class="mfiles"><div class="mfile"><span>OrderCard.tsx</span><div class="mlines"><i data-s="imports" style="width:81%"></i><i data-s="imports" style="width:55%"></i><i data-s="imports" style="width:62%"></i><i data-s="constants" style="width:67%"></i><i data-s="state" style="width:38%"></i><i data-s="state" style="width:46%"></i><i data-s="derived" style="width:46%"></i><i data-s="effects" style="width:92%"></i><i data-s="effects" style="width:88%"></i><i data-s="effects" style="width:50%"></i><i data-s="handlers" style="width:74%"></i><i data-s="handlers" style="width:44%"></i><i data-s="handlers" style="width:67%"></i><i data-s="return" style="width:70%"></i><i data-s="return" style="width:38%"></i><i data-s="return" style="width:46%"></i><i data-s="return" style="width:70%"></i></div></div><div class="mfile"><span>ProfileScreen.tsx</span><div class="mlines"><i data-s="imports" style="width:62%"></i><i data-s="imports" style="width:81%"></i><i data-s="imports" style="width:55%"></i><i data-s="store" style="width:67%"></i><i data-s="store" style="width:74%"></i><i data-s="state" style="width:88%"></i><i data-s="state" style="width:50%"></i><i data-s="effects" style="width:50%"></i><i data-s="effects" style="width:92%"></i><i data-s="effects" style="width:88%"></i><i data-s="handlers" style="width:67%"></i><i data-s="handlers" style="width:74%"></i><i data-s="handlers" style="width:44%"></i><i data-s="render" style="width:46%"></i><i data-s="render" style="width:70%"></i><i data-s="return" style="width:81%"></i><i data-s="return" style="width:55%"></i><i data-s="return" style="width:62%"></i><i data-s="return" style="width:81%"></i></div></div><div class="mfile"><span>useCart.ts</span><div class="mlines"><i data-s="imports" style="width:92%"></i><i data-s="imports" style="width:88%"></i><i data-s="imports" style="width:50%"></i><i data-s="constants" style="width:55%"></i><i data-s="store" style="width:74%"></i><i data-s="store" style="width:44%"></i><i data-s="state" style="width:50%"></i><i data-s="state" style="width:92%"></i><i data-s="derived" style="width:92%"></i><i data-s="effects" style="width:81%"></i><i data-s="effects" style="width:55%"></i><i data-s="effects" style="width:62%"></i><i data-s="handlers" style="width:38%"></i><i data-s="handlers" style="width:46%"></i><i data-s="handlers" style="width:70%"></i><i data-s="return" style="width:88%"></i><i data-s="return" style="width:50%"></i><i data-s="return" style="width:92%"></i><i data-s="return" style="width:88%"></i></div></div></div>
+      </figure>
+      <ol class="legend compact" aria-label="Section order">
+        <li data-s="imports">imports</li><li data-s="constants">constants</li><li data-s="store">store</li><li data-s="state">state</li><li data-s="derived">derived</li><li data-s="effects">effects</li><li data-s="handlers">handlers</li><li data-s="render">render</li><li data-s="return">return</li>
+      </ol>
+      <p class="illus">Illustration: three files as minimaps, each colour a section.</p>
+    </div>
     <div class="problems">
       <div><span class="num">01</span><h3>No shared structure</h3><p>Effects above state in one file, handlers buried in the JSX of the next. Reviews fill with &ldquo;move this up&rdquo;.</p></div>
       <div><span class="num">02</span><h3>Unused code piles up</h3><p>Dead imports, state nothing reads and styles nothing uses stay, because removing them by hand feels risky.</p></div>
@@ -512,8 +767,10 @@
       <div><span class="num">04</span><h3>Time spent finding, not changing</h3><p>People and AI agents read whole files to change one handler, and agents write in whatever order they like.</p></div>
     </div>
     <div class="evidence">
-      <h3>Files with no shared layout, in three well-run open-source apps</h3>
-      <p>Measured with <code>curator report</code> (<span data-report="version">Curator 0.1.0</span>), default settings, tests excluded. These teams use linters and reviews; no tool gave them a layout.</p>
+      <div class="evidence-head">
+        <h3>Files with no shared layout, in three well-run open-source apps</h3>
+        <p>Measured with <code>curator report</code> (<span data-report="version">Curator 0.1.0</span>), default settings, tests excluded. These teams use linters and reviews; no tool gave them a layout.</p>
+      </div>
       <div class="bar" data-app="bluesky"><div><b>Bluesky</b><small>social app · <span data-f="files">2,256</span> files</small></div><div class="meter"><i data-f="bar" style="width:59%"></i></div><em data-f="pct">59%</em></div>
       <div class="bar" data-app="mattermost"><div><b>Mattermost Mobile</b><small><span data-f="files">2,814</span> files</small></div><div class="meter"><i data-f="bar" style="width:71%"></i></div><em data-f="pct">71%</em></div>
       <div class="bar" data-app="dub"><div><b>Dub</b><small>web app · <span data-f="files">1,546</span> files</small></div><div class="meter"><i data-f="bar" style="width:77%"></i></div><em data-f="pct">77%</em></div>
@@ -528,10 +785,15 @@
       <h2>Organise. Clean. Keep the notes.</h2>
       <p class="lead">One command runs all three. Everything below is real Curator output.</p>
     </div>
+    <nav class="fnav" aria-label="Features">
+      <a href="#organise" style="--c:var(--violet)"><i>1</i>Organise</a>
+      <a href="#clean" style="--c:var(--cyan)"><i>2</i>Clean</a>
+      <a href="#notes" style="--c:var(--amber)"><i>3</i>Notes</a>
+    </nav>
 
-    <div class="feature" id="organise">
+    <div class="feature" id="organise" style="--c:var(--violet); --c-soft:var(--violet-soft)">
       <div>
-        <span class="tag" style="color:var(--violet-soft)">Organise</span>
+        <span class="tag">Organise</span>
         <h3>The same structure in every file.</h3>
         <p>Inside every component and hook: imports, constants, store, state, derived values, effects, handlers, render functions,
         then the return. Open any file and you know where to look.</p>
@@ -540,16 +802,13 @@
           <li><b>Imports grouped</b>: framework, packages, aliases, relative, styles, assets. Side-effect imports are never moved.</li>
           <li><b>Your order, if you prefer</b>: sections, their order, team hook lists and per-path overrides live in <code>curator.config.json</code>.</li>
         </ul>
-        <ol class="legend" aria-label="Section order">
-          <li data-s="imports">imports</li><li data-s="constants">constants</li><li data-s="store">store</li><li data-s="state">state</li><li data-s="derived">derived</li><li data-s="effects">effects</li><li data-s="handlers">handlers</li><li data-s="render">render</li><li data-s="return">return</li>
-        </ol>
       </div>
       <figure class="panel src"><figcaption><span class="dots"></span>OrderCard.tsx · after <b>curator</b></figcaption><div class="rows"><div class="row" data-s="imports"><span class="lab">imports</span><code><span class="k">import</span> { useEffect, useState } <span class="k">from</span> <span class="s">'react'</span>;</code></div><div class="row" data-s="imports"><span class="lab"></span><code><span class="k">import</span> { Pressable, Text } <span class="k">from</span> <span class="s">'react-native'</span>;</code></div><div class="row"><span class="lab"></span><code> </code></div><div class="row" data-s="imports"><span class="lab"></span><code><span class="k">import</span> { useDispatch, useSelector } <span class="k">from</span> <span class="s">'react-redux'</span>;</code></div><div class="row"><span class="lab"></span><code> </code></div><div class="row" data-s="imports"><span class="lab"></span><code><span class="k">import</span> { openOrder, selectCurrency } <span class="k">from</span> <span class="s">'../store/orders'</span>;</code></div><div class="row"><span class="lab"></span><code> </code></div><div class="row" data-s="constants"><span class="lab">constants</span><code><span class="k">const</span> MAX_NAME = <span class="n">24</span>;</code></div><div class="row"><span class="lab"></span><code> </code></div><div class="row" data-s="types"><span class="lab">types</span><code><span class="k">type</span> Props = { order: Order };</code></div><div class="row"><span class="lab"></span><code> </code></div><div class="row"><span class="lab"></span><code><span class="k">export</span> <span class="k">function</span> OrderCard({ order }: Props) {</code></div><div class="row" data-s="store"><span class="lab">store</span><code>  <span class="k">const</span> dispatch = <span class="f">useDispatch</span>();</code></div><div class="row" data-s="store"><span class="lab"></span><code>  <span class="k">const</span> currency = <span class="f">useSelector</span>(selectCurrency);</code></div><div class="row"><span class="lab"></span><code> </code></div><div class="row" data-s="state"><span class="lab">state</span><code>  <span class="k">const</span> [expanded, setExpanded] = <span class="f">useState</span>(false);</code></div><div class="row"><span class="lab"></span><code> </code></div><div class="row" data-s="derived"><span class="lab">derived</span><code>  <span class="k">const</span> total = <span class="s">`${currency}${order.total.toFixed(2)}`</span>;</code></div><div class="row"><span class="lab"></span><code> </code></div><div class="row" data-s="effects"><span class="lab">effects</span><code>  <span class="f">useEffect</span>(() =&gt; {</code></div><div class="row" data-s="effects"><span class="lab"></span><code>    <span class="k">if</span> (order.isNew) <span class="f">setExpanded</span>(true);</code></div><div class="row" data-s="effects"><span class="lab"></span><code>  }, [order.isNew]);</code></div><div class="row"><span class="lab"></span><code> </code></div><div class="row" data-s="handlers"><span class="lab">handlers</span><code>  <span class="k">const</span> handlePress = () =&gt; <span class="f">dispatch</span>(<span class="f">openOrder</span>(order.id));</code></div><div class="row"><span class="lab"></span><code> </code></div><div class="row" data-s="render"><span class="lab">render</span><code>  <span class="k">const</span> renderBadge = () =&gt; (order.isNew ? &lt;<span class="t">Text</span>&gt;New&lt;/<span class="t">Text</span>&gt; : <span class="k">null</span>);</code></div><div class="row"><span class="lab"></span><code> </code></div><div class="row" data-s="return"><span class="lab">return</span><code>  <span class="k">return</span> (</code></div><div class="row" data-s="return"><span class="lab"></span><code>    &lt;<span class="t">Pressable</span> onPress={handlePress}&gt;</code></div><div class="row" data-s="return"><span class="lab"></span><code>      &lt;<span class="t">Text</span>&gt;{order.name.<span class="f">slice</span>(<span class="n">0</span>, MAX_NAME)}&lt;/<span class="t">Text</span>&gt;</code></div><div class="row" data-s="return"><span class="lab"></span><code>      {<span class="f">renderBadge</span>()}</code></div><div class="row" data-s="return"><span class="lab"></span><code>      {expanded &amp;&amp; &lt;<span class="t">Text</span>&gt;{total}&lt;/<span class="t">Text</span>&gt;}</code></div><div class="row" data-s="return"><span class="lab"></span><code>    &lt;/<span class="t">Pressable</span>&gt;</code></div><div class="row" data-s="return"><span class="lab"></span><code>  );</code></div><div class="row"><span class="lab"></span><code>}</code></div></div></figure>
     </div>
 
-    <div class="feature reverse" id="clean">
+    <div class="feature reverse" id="clean" style="--c:var(--cyan); --c-soft:var(--cyan)">
       <div>
-        <span class="tag" style="color:var(--cyan)">Clean</span>
+        <span class="tag">Clean</span>
         <h3>Removes unused code when it is safe.</h3>
         <p>Unused imports, locals, state and styles, and empty effects. Each removal is listed, so you can see exactly what changed.</p>
         <ul class="ticks">
@@ -563,13 +822,13 @@ removed unused `formatDate` from '../utils/format'</pre><div class="fh">and when
 loaded for its side effects; level `aggressive` removes it</pre></div></figure></div>
     </div>
 
-    <div class="feature wide" id="notes">
+    <div class="feature wide" id="notes" style="--c:var(--amber); --c-soft:var(--amber)">
       <div>
-        <span class="tag" style="color:var(--amber)">Notes</span>
+        <span class="tag">Notes</span>
         <h3>History beside the code, not inside it.</h3>
         <p>Ticket notes, TODOs and removed code move to Markdown files in <code>.curator/</code>, anchored to the function they
         belong to, not to a line number, so they follow the code when it moves. Warnings stay inline.</p>
-        <ul class="ticks">
+        <ul class="ticks row3">
           <li><b><code>curator why</code></b> shows a function's history before anyone changes it.</li>
           <li><b><code>curator notes list</code></b> lists TODOs and marks stale ones.</li>
           <li><b><code>curator restore</code></b> brings removed code back. Nothing is committed for you.</li>
@@ -597,24 +856,14 @@ loaded for its side effects; level `aggressive` removes it</pre></div></figure><
       <p class="lead">Curator is not a chatbot and does not write code. It gives agents a predictable codebase and the tools to
       read only what they need, then curates what they write.</p>
     </div>
-    <ol class="loop" aria-label="An agent's edit with Curator">
-      <li><span class="i">1</span><div><b>Outline</b><code>curator outline</code></div></li>
-      <li><span class="i">2</span><div><b>History</b><code>curator why</code></div></li>
-      <li><span class="i">3</span><div><b>Edit</b><small>only the lines it needs</small></div></li>
-      <li><span class="i">4</span><div><b>Curated again</b><code>curator hook</code></div></li>
+    <ol class="journey" aria-label="An agent's edit with Curator">
+      <li><span class="i">1</span><b>Understand</b><code>curator map</code></li>
+      <li><span class="i">2</span><b>Explore</b><code>curator outline</code></li>
+      <li><span class="i">3</span><b>Investigate</b><code>curator why</code></li>
+      <li class="agent"><span class="i">4</span><b>Edit</b><small>only the lines it needs</small></li>
+      <li class="done"><span class="i">5</span><b>Curate</b><code>curator hook</code></li>
     </ol>
     <div class="ai-grid">
-      <div>
-        <div class="caps">
-          <div><h3>File outlines <code>outline</code></h3><p>Each section of a file with its line range, so an agent opens the lines it needs.</p></div>
-          <div><h3>Project maps <code>map</code></h3><p>Per file: components, hooks, exports and who imports it. Folder summaries too.</p></div>
-          <div><h3>Context packs <code>context</code></h3><p>The notes, TODOs and commits behind a ticket, in one read.</p></div>
-          <div><h3>Agent rules <code>rules export</code></h3><p>The layout written into CLAUDE.md, AGENTS.md, Cursor, Copilot and Windsurf files.</p></div>
-          <div><h3>MCP server <code>mcp</code></h3><p>Outline, map, summary, context, why, check and organise as tools for any MCP client.</p></div>
-          <div><h3>After-edit hooks <code>hook</code></h3><p>The Claude Code plugin and the Cursor hook curate each file right after the agent writes it.</p></div>
-        </div>
-        <p class="note">We have not measured the token saving yet. A public before-and-after benchmark on real agent tasks is planned.</p>
-      </div>
       <figure class="panel term"><figcaption><span class="dots"></span>Agent session</figcaption><div class="tbody"><div class="fh">An agent about to change the press handler asks for the outline first</div><div class="cmd"><span class="p">$</span> curator outline src/screens/OrderList.tsx</div><pre class="out">src/screens/OrderList.tsx (generic, 28 lines)
   imports 1–6
   OrderList component 8–28
@@ -627,6 +876,19 @@ loaded for its side effects; level `aggressive` removes it</pre></div></figure><
 ## OrderList.onPress
 
 - ORD-388 · 2026-12-19 · 99df60f — fixed a double tap that opened the order twice</pre><div class="fh">After the edit, the Claude Code plugin runs `curator hook`, and the file is curated again.</div></div></figure>
+      <div class="ai-side">
+        <div class="hl">
+          <div><span class="ico" aria-hidden="true">⌁</span><h3>MCP server <code>mcp</code></h3><p>Outline, map, summary, context, why, check and organise as tools for any MCP client.</p></div>
+          <div><span class="ico" aria-hidden="true">⌘</span><h3>Context packs <code>context</code></h3><p>The notes, TODOs and commits behind a ticket, in one read.</p></div>
+          <div><span class="ico" aria-hidden="true">◇</span><h3>Project maps <code>map</code></h3><p>Per file: components, hooks, exports and who imports it. Folder summaries too.</p></div>
+          <div><span class="ico" aria-hidden="true">≡</span><h3>Agent rules <code>rules export</code></h3><p>The layout written into CLAUDE.md, AGENTS.md, Cursor, Copilot and Windsurf files.</p></div>
+        </div>
+        <div class="also">
+          <div><h3>File outlines <code>outline</code></h3><p>Each section of a file with its line range, so an agent opens the lines it needs.</p></div>
+          <div><h3>After-edit hooks <code>hook</code></h3><p>The Claude Code plugin and the Cursor hook curate each file right after the agent writes it.</p></div>
+        </div>
+        <p class="note">We have not measured the token saving yet. A public before-and-after benchmark on real agent tasks is planned.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -644,6 +906,7 @@ loaded for its side effects; level `aggressive` removes it</pre></div></figure><
       <div class="tool"><span class="role">Types</span><h3>TypeScript</h3><p>Untouched. Curator reorders and removes only what nothing uses, so types and behaviour stay as they were.</p></div>
       <div class="tool me"><span class="role">Structure</span><h3>Curator</h3><p>One layout for every file, cleaned of what nothing uses, with history beside the code. On changed files by default.</p></div>
     </div>
+    <div class="wf-code"><figure class="panel src plain"><figcaption><span class="dots"></span><b>Prettier</b> · on save and format</figcaption><div class="rows"><div class="row"><code><span class="c">// .prettierrc</span></code></div><div class="row"><code>{ "plugins": ["prettier-plugin-curator"] }</code></div></div></figure><figure class="panel src plain"><figcaption><span class="dots"></span><b>ESLint</b> · in your linter</figcaption><div class="rows"><div class="row"><code><span class="c">// eslint.config.js</span></code></div><div class="row"><code><span class="k">import</span> curator <span class="k">from</span> <span class="s">'eslint-plugin-curator'</span>;</code></div><div class="row"><code> </code></div><div class="row"><code><span class="k">export</span> default [</code></div><div class="row"><code>  curator.configs.recommended,</code></div><div class="row"><code>];</code></div></div></figure><figure class="panel src plain"><figcaption><span class="dots"></span><b>GitHub Actions</b> · on pull requests</figcaption><div class="rows"><div class="row"><code># .github/workflows/curator.yml</code></div><div class="row"><code>- uses: actions/checkout@v4</code></div><div class="row"><code>  with:</code></div><div class="row"><code>    fetch-depth: <span class="n">0</span></code></div><div class="row"><code>- uses: prasannakumarjl/codecurator@v0.<span class="n">1</span>.<span class="n">4</span></code></div><div class="row"><code>  with:</code></div><div class="row"><code>    command: check</code></div></div></figure></div>
   </div>
 </section>
 
@@ -655,10 +918,12 @@ loaded for its side effects; level `aggressive` removes it</pre></div></figure><
       <p class="lead">A Rust core on the oxc parser, running files in parallel and editing only the spans that change.</p>
     </div>
     <div class="perf">
-      <div class="apps">
-        <div class="app" data-app="bluesky"><div class="app-head"><b>Bluesky</b><code>src</code></div><div class="big" data-f="time">0.29 s</div><div class="sub"><span data-f="files">2,256</span> files · whole folder</div></div>
-        <div class="app" data-app="mattermost"><div class="app-head"><b>Mattermost Mobile</b><code>app</code></div><div class="big" data-f="time">0.38 s</div><div class="sub"><span data-f="files">2,814</span> files · whole folder</div></div>
-        <div class="app" data-app="dub"><div class="app-head"><b>Dub</b><code>apps/web</code></div><div class="big" data-f="time">0.18 s</div><div class="sub"><span data-f="files">1,546</span> files · whole folder</div></div>
+      <div class="race" aria-label="Whole-folder time per app against the one-second budget">
+        <div class="race-head"><span>Whole folder, per app</span><span class="budget-key">budget 1 s</span></div>
+        <div class="lane" data-app="bluesky"><div class="lane-label"><b>Bluesky</b><small><code>src</code> · <span data-f="files">2,256</span> files</small></div><div class="track"><i data-f="tbar" style="width:29%"></i></div><div class="big" data-f="time">0.29 s</div></div>
+        <div class="lane" data-app="mattermost"><div class="lane-label"><b>Mattermost Mobile</b><small><code>app</code> · <span data-f="files">2,814</span> files</small></div><div class="track"><i data-f="tbar" style="width:38%"></i></div><div class="big" data-f="time">0.38 s</div></div>
+        <div class="lane" data-app="dub"><div class="lane-label"><b>Dub</b><small><code>apps/web</code> · <span data-f="files">1,546</span> files</small></div><div class="track"><i data-f="tbar" style="width:18%"></i></div><div class="big" data-f="time">0.18 s</div></div>
+        <div class="scale" aria-hidden="true"><span>0</span><span>0.25 s</span><span>0.5 s</span><span>0.75 s</span><span>1 s</span></div>
       </div>
       <div class="budgets" aria-label="Speed budgets checked in CI"><p class="budgets-title">CI budgets <em>checked on every push</em></p>
         <div><span>Whole app, per corpus app</span><b>&lt; 1 s</b></div>
@@ -669,15 +934,15 @@ loaded for its side effects; level `aggressive` removes it</pre></div></figure><
     <div class="method">
       <div>
         <h3>Method</h3>
-        <ul>
-          <li data-report="method">Table: one run each of <code>curator report</code>, Curator 0.1.0 on an Apple Silicon Mac, default settings, tests excluded.</li>
+        <ol class="mlist">
+          <li data-report="method">Times: one run each of <code>curator report</code>, Curator 0.1.0 on an Apple Silicon Mac, default settings, tests excluded.</li>
           <li>Budgets: every push to <code>main</code> runs <code>curator_bench</code> on a GitHub-hosted runner, five runs per case, and the build fails if a budget is exceeded.</li>
           <li>The three apps are pinned to fixed commits in <a href="https://github.com/prasannakumarjl/codecurator/blob/main/bench/budgets.json"><code>bench/budgets.json</code></a>.</li>
-        </ul>
+        </ol>
       </div>
       <div>
         <h3>Reproduce it</h3>
-        <div class="code"><pre><span class="p">$ </span>sh bench/fetch.sh
+        <div class="code"><span class="file">Terminal</span><pre><span class="p">$ </span>sh bench/fetch.sh
 <span class="p">$ </span>cargo build --release -p curator_cli -p curator_bench
 <span class="p">$ </span>target/release/curator_bench --curator target/release/curator --corpus-dir bench/corpus</pre><button class="copy" type="button" data-copy="sh bench/fetch.sh
 cargo build --release -p curator_cli -p curator_bench
@@ -694,10 +959,19 @@ target/release/curator_bench --curator target/release/curator --corpus-dir bench
       <h2>A tool that edits your code has to earn trust.</h2>
       <p class="lead">Curator is conservative by design. When it cannot show that a change is safe, it leaves the code as it is.</p>
     </div>
+    <div class="gate">
+      <ol class="gate-steps">
+        <li><span class="i">1</span><b>Analyse</b><small>parse the file</small></li>
+        <li><span class="i">2</span><b>Check dependencies</b><small>nothing moves above what it uses</small></li>
+        <li><span class="i">3</span><b>Validate</b><small>parse the result again and compare</small></li>
+        <li class="apply"><span class="i">4</span><b>Apply changes</b><small>span edits, written once</small></li>
+      </ol>
+      <div class="gate-out"><span class="drop" aria-hidden="true"></span><p><b>Unsure at any step?</b> The file stays exactly as written, and the reason is reported.</p></div>
+    </div>
     <div class="safety">
       <div class="principle"><span class="num">01</span><h3>Moves code only when it can show it is safe</h3><p>A statement moves only if everything it depends on stays above it. Calls with side effects, directives and unknown statements are barriers it never crosses.</p></div>
       <div class="principle"><span class="num">02</span><h3>Checks results before writing</h3><p>Every result is parsed again and compared with the original before anything is written. If the check fails, the file is left alone.</p></div>
-      <div class="principle"><span class="num">03</span><h3>Leaves uncertain files untouched</h3><p>Parse errors, unknown decorators, cycles and <code>curator-ignore</code> comments mean the file stays as written, with the reason reported.</p></div>
+      <div class="principle key"><span class="num">03</span><h3>Leaves uncertain files untouched</h3><p>Parse errors, unknown decorators, cycles and <code>curator-ignore</code> comments mean the file stays as written, with the reason reported.</p></div>
       <div class="principle"><span class="num">04</span><h3>Keeps changes reviewable</h3><p>Span edits, not a reprint: untouched text stays byte for byte. A second run changes nothing. <code>curator check</code> shows the diff first.</p></div>
       <div class="principle"><span class="num">05</span><h3>Respects your workflow</h3><p>Changed files by default, so there is no big-bang reformat. <code>--all</code> when you want everything. Nothing is committed for you.</p></div>
       <div class="principle"><span class="num">06</span><h3>Tested on real code</h3><p>Fixtures for every case, a check that every run is repeatable, and the three open-source apps above in CI.</p></div>
@@ -713,8 +987,8 @@ target/release/curator_bench --curator target/release/curator --corpus-dir bench
       <p class="lead">Pick your code and where you work. <code>check</code> shows what would change and writes nothing, so the first run is safe.</p>
     </div>
     <div class="installer" id="install">
-      <div class="pick"><span id="l-stack">Your code</span><div class="chips" role="group" aria-labelledby="l-stack" data-group="stack"></div></div>
-      <div class="pick"><span id="l-use">Use it in</span><div class="chips" role="group" aria-labelledby="l-use" data-group="use"></div></div>
+      <div class="pick stack"><span id="l-stack"><i>1</i>Your code</span><div class="chips" role="group" aria-labelledby="l-stack" data-group="stack"></div></div>
+      <div class="pick use"><span id="l-use"><i>2</i>Use it in</span><div class="chips" role="group" aria-labelledby="l-use" data-group="use"></div></div>
       <ol class="steps" aria-live="polite"></ol>
       <noscript><p style="color:var(--muted)">Install: <code>npm i -D codecurator</code>, or
       <code>curl -fsSL https://prasannakumarjl.github.io/codecurator/install.sh | sh</code> (macOS, Linux), or
@@ -732,18 +1006,30 @@ target/release/curator_bench --curator target/release/curator --corpus-dir bench
       <p class="lead">Every channel below is released. Statuses are kept current with each release.</p>
     </div>
     <div class="eco">
-      <a href="https://www.npmjs.com/package/codecurator"><div class="row1"><b>CLI</b><em data-channel="npm" class="status ok">Available</em></div><span>npm <code>codecurator</code>, prebuilt for macOS, Linux and Windows</span></a>
-      <a href="#install"><div class="row1"><b>One-line installers</b><em class="status ok">Available</em></div><span>curl and PowerShell, checksums verified; Cargo from source</span></a>
-      <a href="https://marketplace.visualstudio.com/items?itemName=codecurator.curator"><div class="row1"><b>VS Code</b><em data-channel="vscode" class="status ok">Available</em></div><span>Visual Studio Marketplace</span></a>
-      <a href="https://plugins.jetbrains.com/plugin/37480"><div class="row1"><b>JetBrains IDEs</b><em data-channel="jetbrains" class="status ok">Available</em></div><span>IntelliJ IDEA, WebStorm, Android Studio and more</span></a>
-      <a href="https://open-vsx.org/extension/codecurator/curator"><div class="row1"><b>Open VSX</b><em data-channel="openvsx" class="status review">In review</em></div><span data-channel-note="openvsx">For Cursor, VSCodium and Windsurf; use the VSIX meanwhile</span></a>
-      <a href="?stack=react&amp;use=claude#install"><div class="row1"><b>Claude Code</b><em class="status ok">Available</em></div><span>Plugin: after-edit hook, MCP tools and a skill</span></a>
-      <a href="https://www.npmjs.com/package/prettier-plugin-curator"><div class="row1"><b>Prettier</b><em class="status ok">Available</em></div><span><code>prettier-plugin-curator</code></span></a>
-      <a href="https://www.npmjs.com/package/eslint-plugin-curator"><div class="row1"><b>ESLint</b><em class="status ok">Available</em></div><span><code>eslint-plugin-curator</code></span></a>
-      <a href="?stack=react&amp;use=github#install"><div class="row1"><b>GitHub Actions</b><em class="status ok">Available</em></div><span>Annotations on pull requests</span></a>
-      <div><div class="row1"><b>Any editor</b><em class="status built">Built in</em></div><span><code>curator lsp</code>: diagnostics, fixes, CodeLens</span></div>
-      <div><div class="row1"><b>Any agent</b><em class="status built">Built in</em></div><span><code>curator mcp</code>: an MCP server on stdio</span></div>
-      <a href="playground/"><div class="row1"><b>Playground</b><em class="status ok">Available</em></div><span>Runs in your browser; your code never leaves it</span></a>
+      <div class="group g-cli">
+        <h3><span class="gi" aria-hidden="true">&gt;_</span>CLI and package managers</h3>
+        <a href="https://www.npmjs.com/package/codecurator"><span class="nm"><b>CLI</b><span>npm <code>codecurator</code>, prebuilt for macOS, Linux and Windows</span></span><em data-channel="npm" class="status ok">Available</em></a>
+        <a href="#install"><span class="nm"><b>One-line installers</b><span>curl and PowerShell, checksums verified; Cargo from source</span></span><em class="status ok">Available</em></a>
+      </div>
+      <div class="group g-ed">
+        <h3><span class="gi" aria-hidden="true">{ }</span>Editors and IDEs</h3>
+        <a href="https://marketplace.visualstudio.com/items?itemName=codecurator.curator"><span class="nm"><b>VS Code</b><span>Visual Studio Marketplace</span></span><em data-channel="vscode" class="status ok">Available</em></a>
+        <a href="https://plugins.jetbrains.com/plugin/37480"><span class="nm"><b>JetBrains IDEs</b><span>IntelliJ IDEA, WebStorm, Android Studio and more</span></span><em data-channel="jetbrains" class="status ok">Available</em></a>
+        <a href="https://open-vsx.org/extension/codecurator/curator"><span class="nm"><b>Open VSX</b><span data-channel-note="openvsx">For Cursor, VSCodium and Windsurf; use the VSIX meanwhile</span></span><em data-channel="openvsx" class="status review">In review</em></a>
+        <div><span class="nm"><b>Any editor</b><span><code>curator lsp</code>: diagnostics, fixes, CodeLens</span></span><em class="status built">Built in</em></div>
+      </div>
+      <div class="group g-ai">
+        <h3><span class="gi" aria-hidden="true">✦</span>AI agents</h3>
+        <a href="?stack=react&amp;use=claude#install"><span class="nm"><b>Claude Code</b><span>Plugin: after-edit hook, MCP tools and a skill</span></span><em class="status ok">Available</em></a>
+        <div><span class="nm"><b>Any agent</b><span><code>curator mcp</code>: an MCP server on stdio</span></span><em class="status built">Built in</em></div>
+      </div>
+      <div class="group g-tools">
+        <h3><span class="gi" aria-hidden="true">⚙</span>Developer tools and automation</h3>
+        <a href="https://www.npmjs.com/package/prettier-plugin-curator"><span class="nm"><b>Prettier</b><span><code>prettier-plugin-curator</code></span></span><em class="status ok">Available</em></a>
+        <a href="https://www.npmjs.com/package/eslint-plugin-curator"><span class="nm"><b>ESLint</b><span><code>eslint-plugin-curator</code></span></span><em class="status ok">Available</em></a>
+        <a href="?stack=react&amp;use=github#install"><span class="nm"><b>GitHub Actions</b><span>Annotations on pull requests</span></span><em class="status ok">Available</em></a>
+        <a href="playground/"><span class="nm"><b>Playground</b><span>Runs in your browser; your code never leaves it</span></span><em class="status ok">Available</em></a>
+      </div>
     </div>
     <div class="langs" aria-label="Languages and frameworks">
       <a class="lang" href="?stack=react#install">React · React Native · Next.js<i class="both">organise + clean</i></a>
@@ -764,11 +1050,13 @@ target/release/curator_bench --curator target/release/curator --corpus-dir bench
 
 <section class="final">
   <div class="wrap">
+    <div class="final-mark"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 64" aria-hidden="true"><path fill="#F8FAFC" d="M50 4H20L4 20v24l16 16h30l6-6-6-5H24l-9-9V24l9-9h26l6-5z"/><path fill="#8B5CF6" d="M27 21h17l-3 5H24z"/><path fill="#22D3EE" d="M27 29.5h25l-3 5H24z"/><path fill="#F59E0B" d="M27 38h15l-3 5H24z"/></svg></div>
+    <p class="final-tag">Organise. Clean. Curate.</p>
     <h2>Bring order to your codebase.</h2>
     <p>Free and open source. Try it on one file, then on your project.</p>
     <div class="buttons">
-      <a class="btn primary big" href="playground/">Try Curator</a>
-      <a class="btn big" href="https://github.com/prasannakumarjl/codecurator">Explore GitHub</a>
+      <a class="btn primary big cta" href="playground/">Try Curator <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn big ghost" href="https://github.com/prasannakumarjl/codecurator">Explore GitHub</a>
     </div>
     <p class="sign">No more chaos.</p>
   </div>
@@ -826,13 +1114,14 @@ target/release/curator_bench --curator target/release/curator --corpus-dir bench
     for (const a of rep.apps) document.querySelectorAll(`[data-app="${a.name}"]`).forEach((row) => {
       const set = (f, v) => row.querySelectorAll(`[data-f="${f}"]`).forEach((e) => { e.textContent = v; });
       set("files", n(a.files)); set("pct", a.unorganisedPct + "%"); set("time", (a.ms / 1000).toFixed(2) + " s");
+      row.querySelectorAll('[data-f="tbar"]').forEach((e) => { e.style.width = Math.min(100, a.ms / 10) + "%"; });
       row.querySelectorAll('[data-f="bar"]').forEach((e) => { e.style.width = a.unorganisedPct + "%"; });
     });
     document.querySelectorAll('[data-report="version"]').forEach((e) => { e.textContent = "Curator " + rep.version; });
     const method = document.querySelector('[data-report="method"]');
     if (method) {
       const code = (t) => Object.assign(document.createElement("code"), { textContent: t });
-      method.replaceChildren("Table: time is the fastest of " + rep.runs + " runs of ", code("curator check <folder>"), " (what the CI budget measures), files from ",
+      method.replaceChildren("Times: the fastest of " + rep.runs + " runs of ", code("curator check <folder>"), " (what the CI budget measures), files from ",
         code("curator report"), "; Curator " + rep.version + " on a " + rep.machine + ", " + rep.generated + ", default settings, tests excluded. Regenerated after every release.");
     }
     for (const [ch, v] of Object.entries(rep.channels || {})) {
@@ -854,6 +1143,17 @@ target/release/curator_bench --curator target/release/curator --corpus-dir bench
     for (const e of entries) e.isIntersecting ? inView.add(e.target) : inView.delete(e.target);
     mcta.classList.toggle("show", inView.size === 0);
   }).observe(document.getElementById("install"));
+
+  // Hero demo: the step strip follows the animation's status (before → curator → curated)
+  const steps = document.querySelectorAll(".demo-steps li");
+  const syncSteps = () => {
+    const st = document.querySelector(".demo-status");
+    if (!st) return;
+    const on = st.classList.contains("ok") ? "ok" : st.classList.contains("run") ? "run" : "before";
+    steps.forEach((s) => s.classList.toggle("on", s.dataset.step === on));
+  };
+  const statusEl = document.querySelector(".demo-status");
+  if (statusEl) { new MutationObserver(syncSteps).observe(statusEl, { attributes: true, attributeFilter: ["class"] }); syncSteps(); }
 
   // Highlight the section in view
   const links = [...top.querySelectorAll('.links a[href^="#"]')];
