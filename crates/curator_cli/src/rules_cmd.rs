@@ -54,7 +54,11 @@ pub fn export_cmd(configs: &ConfigResolver, targets: &[String], dry_run: bool) -
             chosen.push(t);
         }
     }
-    let body = render(&settings);
+    let mut body = render(&settings);
+    // Point agents at the map, summaries and MCP tools when the project has them.
+    if let Some(ctx) = crate::ai_cmd::context_section(&root, &settings.notes.root) {
+        body = format!("{body}\n\n{}", ctx.trim_end());
+    }
     let stdout = std::io::stdout();
     let mut out = stdout.lock();
     let mut changed = 0;

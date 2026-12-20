@@ -51,6 +51,7 @@ use ignore::WalkBuilder;
 use rayon::prelude::*;
 use serde_json::json;
 
+mod ai_cmd;
 mod context_cmd;
 mod hook_cmd;
 mod init_cmd;
@@ -206,11 +207,24 @@ enum Command {
         #[arg(long, hide = true)]
         stdio: bool,
     },
-    /// Write a starting curator.config.json here: detected stack, scope "changed", base branch.
+    /// Write a starting curator.config.json here: detected stack, scope "changed", base branch. When AI
+    /// agents are set up, offers to share Curator's context with them (`curator ai setup`).
     Init {
         /// The branch `curator` compares with (default: main, master or origin's default branch).
         #[arg(long)]
         base: Option<String>,
+        /// Also share Curator's context with the project's AI agents, without asking.
+        #[arg(long, conflicts_with = "no_ai")]
+        ai: bool,
+        /// Do not offer to share context with AI agents.
+        #[arg(long)]
+        no_ai: bool,
+    },
+    /// AI agents: what is shared with them (`status`) and sharing Curator's context with them (`setup`):
+    /// rules, codebase map, folder summaries, MCP server, after-edit hook.
+    Ai {
+        #[command(subcommand)]
+        command: AiCommand,
     },
     /// Model Context Protocol server on stdio, for AI agents (tools: outline, map, summary, context, why, check, organise).
     Mcp {
@@ -227,6 +241,43 @@ enum Command {
     Notes {
         #[command(subcommand)]
         command: NotesCommand,
+    },
+}
+
+#[derive(Subcommand)]
+enum AiCommand {
+    /// AI agents set up in the project (Claude Code, Cursor, Copilot, Windsurf, AGENTS.md) and which of
+    /// Curator's context they already have.
+    Status {
+        #[arg(long)]
+        json: bool,
+        /// Use this configuration file instead of looking one up.
+        #[arg(long)]
+        config: Option<PathBuf>,
+    },
+    /// Share Curator's context with the project's agents, so they have it from their first session:
+    /// rules in each agent's instructions file, CODEMAP.md + .curator/map.json, folder summaries, the
+    /// `curator mcp` server in each agent's project MCP configuration, the after-edit hook. Asks first in
+    /// a terminal; re-running only updates.
+    Setup {
+        /// claude, cursor, copilot, windsurf, agents (repeatable; default: the agents set up here).
+        #[arg(long = "agent", value_name = "AGENT")]
+        agents: Vec<String>,
+        /// Only these parts: rules, map, summaries, mcp, hooks (comma-separated or repeated).
+        #[arg(long, value_name = "PARTS")]
+        only: Vec<String>,
+        /// Leave out these parts.
+        #[arg(long, value_name = "PARTS")]
+        skip: Vec<String>,
+        /// Do not ask.
+        #[arg(long, short = 'y')]
+        yes: bool,
+        /// Show what would be shared; write nothing.
+        #[arg(long)]
+        dry_run: bool,
+        /// Use this configuration file instead of looking one up.
+        #[arg(long)]
+        config: Option<PathBuf>,
     },
 }
 
@@ -963,8 +1014,64 @@ fn outline_cmd(file: &Path, as_json: bool, config: Option<&Path>) -> Result<Exit
     Ok(ExitCode::SUCCESS)
 }
 
+/// Where Curator keeps per-user state (not per project).
+fn user_state_dir() -> Option<PathBuf> {
+    if let Some(d) = std::env::var_os("XDG_STATE_HOME").filter(|d| !d.is_empty()) {
+        return Some(PathBuf::from(d).join("curator"));
+    }
+    if cfg!(windows) {
+        return std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("curator"));
+    }
+    std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/state/curator"))
+}
+
+/// The first time a person runs `curator` in a terminal: what it can do, once, on stderr. Never for
+/// editors, agents or CI (no terminal), `CURATOR_NO_WELCOME`, or the machine-facing commands.
+fn welcome_once(cli: &Cli) {
+    use std::io::IsTerminal as _;
+    let machine = matches!(
+        cli.command,
+        Some(Command::Mcp { .. } | Command::Lsp { .. } | Command::Hook)
+    ) || cli.fix.stdin_filepath.is_some();
+    if machine || !std::io::stderr().is_terminal() || std::env::var_os("CURATOR_NO_WELCOME").is_some() {
+        return;
+    }
+    let Some(dir) = user_state_dir() else { return };
+    let mark = dir.join("welcomed");
+    if mark.exists()
+        || std::fs::create_dir_all(&dir)
+            .and_then(|()| std::fs::write(&mark, "1\n"))
+            .is_err()
+    {
+        return;
+    }
+    let agents = ai_cmd::detect(&notes_cmd::project_root());
+    let mut text = String::from(
+        "curator: organise, clean and document your code. Prettier formats your code; Curator curates it.\n\
+         \n  curator                 organise + clean the files changed on this branch\n\
+         \x20 curator check           what would change, without writing (CI)\n\
+         \x20 curator notes extract   TODOs and history into sidecars next to the code\n\
+         \x20 curator outline <file>  a file's sections with line ranges\n\
+         \x20 curator map --markdown  CODEMAP.md: every file, its exports, who imports it\n\
+         \x20 curator init            a starting curator.config.json\n",
+    );
+    if agents.is_empty() {
+        text.push_str("  curator ai setup        share rules, map and the MCP server with AI agents\n");
+    } else {
+        let names: Vec<&str> = agents.iter().map(|a| a.label()).collect();
+        text.push_str(&format!(
+            "\nAI agents found here ({}): `curator ai setup` gives them Curator's rules, codebase map,\n\
+             folder summaries and MCP server, so they have it from their first session.\n",
+            names.join(", ")
+        ));
+    }
+    text.push_str("\nDocs: https://prasannakumarjl.github.io/codecurator/ (shown once)\n\n");
+    eprint!("{text}");
+}
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
+    welcome_once(&cli);
     let fix = |f: &Fix, passes| {
         if let Some(path) = &f.stdin_filepath {
             return run_stdin(&f.common, path, passes);
@@ -994,10 +1101,59 @@ fn main() -> ExitCode {
             .map_err(anyhow::Error::msg)
             .and_then(|configs| notes_cmd::list_cmd(&configs, *stale)),
         Some(Command::Mcp { config }) => mcp::serve(config.as_deref()),
-        Some(Command::Init { base }) => std::env::current_dir()
+        Some(Command::Init { base, ai, no_ai }) => std::env::current_dir()
             .map_err(anyhow::Error::from)
             .and_then(|dir| init_cmd::init_cmd(&dir, base.clone()))
-            .map(|()| ExitCode::SUCCESS),
+            .and_then(|()| {
+                if *no_ai {
+                    return Ok(ExitCode::SUCCESS);
+                }
+                let root = notes_cmd::project_root();
+                if ai_cmd::detect(&root).is_empty() && !*ai {
+                    return Ok(ExitCode::SUCCESS);
+                }
+                let configs = ConfigResolver::new(None).map_err(anyhow::Error::msg)?;
+                println!();
+                ai_cmd::setup_cmd(
+                    &configs,
+                    &ai_cmd::SetupArgs {
+                        agents: &[],
+                        only: &[],
+                        skip: &[],
+                        yes: *ai,
+                        dry_run: false,
+                    },
+                )
+            }),
+        Some(Command::Ai {
+            command: AiCommand::Status { json, config },
+        }) => ConfigResolver::new(config.as_deref())
+            .map_err(anyhow::Error::msg)
+            .and_then(|c| ai_cmd::status_cmd(&c, *json)),
+        Some(Command::Ai {
+            command:
+                AiCommand::Setup {
+                    agents,
+                    only,
+                    skip,
+                    yes,
+                    dry_run,
+                    config,
+                },
+        }) => ConfigResolver::new(config.as_deref())
+            .map_err(anyhow::Error::msg)
+            .and_then(|c| {
+                ai_cmd::setup_cmd(
+                    &c,
+                    &ai_cmd::SetupArgs {
+                        agents,
+                        only,
+                        skip,
+                        yes: *yes,
+                        dry_run: *dry_run,
+                    },
+                )
+            }),
         Some(Command::Hook) => hook_cmd::hook_cmd(),
         Some(Command::Lsp { config, .. }) => lsp::serve(config.as_deref()),
         Some(Command::Hooks {
