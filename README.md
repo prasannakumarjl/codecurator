@@ -60,6 +60,40 @@ tools: `prettier-plugin-curator`, `eslint-plugin-curator`, "Curator" in the VS C
 the JetBrains Marketplace, the GitHub Action ([docs/github-action.md](docs/github-action.md)), and the Claude
 Code plugin: `/plugin marketplace add prasannakumarjl/codecurator`, then `/plugin install curator@codecurator`.
 
+### Or let your coding agent set it up
+
+Paste this into Claude Code, Cursor, Copilot, Windsurf or any coding agent (`curator ai prompt` prints it). It
+installs Curator, writes the config, shares Curator's context with your AI agents and shows what would
+change, without changing source files until you say so. Prompts for the VS Code extension, the JetBrains
+plugin, Prettier, ESLint, the GitHub Action and the Claude Code plugin: [docs/setup-prompts.md](docs/setup-prompts.md).
+
+```text
+Set up Curator (https://github.com/prasannakumarjl/codecurator) in this project. Curator organises
+every file into one standard layout, removes unused code only when it is safe, keeps TODOs and history
+next to the code, and gives AI agents a map of the project.
+
+1. Install it as a dev dependency with the package manager this project uses (`npm i -D codecurator`,
+   `pnpm add -D codecurator`, `yarn add -D codecurator` or `bun add -d codecurator`). If the project has
+   no package.json, install it once with `npm i -g codecurator` and run `curator` instead of `npx curator`.
+2. Run `npx curator init --ai`. It writes `curator.config.json` for the detected stack and shares
+   Curator's context with the AI agents set up here: rules in each agent's instructions file,
+   `CODEMAP.md` and `.curator/map.json`, folder summaries, the `curator` MCP server and the after-edit
+   hook. If it reports no agent, run `npx curator ai setup --yes --agent <you>` with `claude`, `cursor`,
+   `copilot`, `windsurf` or `agents`.
+3. Run `npx curator check --all` and show me what Curator would change, grouped by file. Do not change
+   any source file until I say so.
+4. Tell me which files you added or changed, and how I use Curator from now on (`npx curator` curates
+   the files changed on this branch; `npx curator check` is for CI).
+```
+
+### Share context with AI agents
+
+`curator ai setup` finds the agents set up in a project (Claude Code, Cursor, Copilot, Windsurf, `AGENTS.md`)
+and gives them, in the project: rules in each agent's instructions file, `CODEMAP.md` and `.curator/map.json`,
+folder summaries, the `curator` MCP server (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`) and the
+after-edit hook. `curator init` offers it; the VS Code extension and the JetBrains plugin offer it when they
+open such a project. `curator ai status` shows what is shared; re-running only updates.
+
 ## Try it
 
 ```sh

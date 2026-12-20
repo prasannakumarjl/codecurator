@@ -54,6 +54,10 @@
       {
         "command": "curator.welcome",
         "title": "Curator: Get Started"
+      },
+      {
+        "command": "curator.copySetupPrompt",
+        "title": "Curator: Copy Setup Prompt for AI Agents"
       }
     ],
     "configuration": {
@@ -80,7 +84,7 @@
           {
             "id": "install",
             "title": "Install the CLI",
-            "description": "Curator runs the `curator` CLI. Add it to the project so everyone uses the same version (`npm i -D codecurator`), or install it once on your machine.\n[Other ways to install](https://prasannakumarjl.github.io/codecurator/#get-started)",
+            "description": "Curator runs the `curator` CLI. Add it to the project so everyone uses the same version (`npm i -D codecurator`), or install it once on your machine.\n[Other ways to install](https://prasannakumarjl.github.io/codecurator/#get-started)\nOr let your coding agent do it: [Copy the setup prompt](command:curator.copySetupPrompt)",
             "media": {
               "markdown": "media/walkthrough/install.md"
             }
@@ -132,7 +136,7 @@
   },
   "scripts": {
     "compile": "tsc -p .",
-    "bundle": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --outfile=dist/extension.js --minify",
+    "bundle": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --outfile=dist/extension.js --minify --loader:.md=text",
     "test": "npm run compile && node --test out/test/*.test.js",
     "package": "npm run bundle && vsce package --no-dependencies -o curator.vsix"
   },

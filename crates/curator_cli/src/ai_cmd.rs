@@ -480,6 +480,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_prompt_is_the_same_everywhere() {
+        let all = include_str!("../../../docs/setup-prompts.md");
+        let readme = include_str!("../../../README.md");
+        let body: String = SETUP_PROMPT.trim_end().to_owned();
+        assert!(all.contains(&body), "docs/setup-prompts.md must contain docs/setup-prompt.md");
+        assert!(readme.contains(&body), "README.md must contain docs/setup-prompt.md");
+    }
+
+    #[test]
     fn mcp_entry_is_added_once_and_keeps_other_servers() {
         let mut v = json!({ "mcpServers": { "other": { "command": "x" } } });
         assert!(add_mcp(&mut v, "mcpServers", mcp_entry(Agent::Claude)).unwrap());

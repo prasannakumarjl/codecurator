@@ -6,6 +6,7 @@ import {
 } from 'vscode-languageclient/node';
 import { execFile } from 'node:child_process';
 import { agentsIn, listNames, sharedAlready } from './ai';
+import setupPrompt from '../../../docs/setup-prompt.md';
 import { serverCommand, whyTitle } from './server';
 
 let client: LanguageClient | undefined;
@@ -98,6 +99,14 @@ async function offerAiShare(context: vscode.ExtensionContext): Promise<void> {
   }
 }
 
+/** The prompt that has any coding agent install and set up Curator (docs/setup-prompt.md). */
+async function copySetupPrompt(): Promise<void> {
+  await vscode.env.clipboard.writeText(setupPrompt);
+  vscode.window.showInformationMessage(
+    'Curator: setup prompt copied. Paste it into Claude Code, Cursor, Copilot or any coding agent: it installs Curator, writes the config and shares its context with your agents.',
+  );
+}
+
 /** First install: what Curator does and where to start. */
 async function welcome(context: vscode.ExtensionContext): Promise<void> {
   if (context.globalState.get('curator.welcomed')) return;
@@ -106,8 +115,11 @@ async function welcome(context: vscode.ExtensionContext): Promise<void> {
     'Curator is installed. It organises every file into one standard layout, removes unused code safely, keeps TODOs and history next to the code, and gives AI agents a map of your project.',
     'Get started',
     'Share with AI agents',
+    'Copy setup prompt',
   );
-  if (pick === 'Get started') {
+  if (pick === 'Copy setup prompt') {
+    await copySetupPrompt();
+  } else if (pick === 'Get started') {
     await vscode.commands.executeCommand('workbench.action.openWalkthrough', 'codecurator.curator#curator.start', false);
   } else if (pick === 'Share with AI agents') {
     await shareWithAgents();
@@ -144,6 +156,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }
     }),
     vscode.commands.registerCommand('curator.shareWithAgents', () => shareWithAgents()),
+    vscode.commands.registerCommand('curator.copySetupPrompt', () => copySetupPrompt()),
     vscode.commands.registerCommand('curator.welcome', () =>
       vscode.commands.executeCommand('workbench.action.openWalkthrough', 'codecurator.curator#curator.start', false),
     ),
