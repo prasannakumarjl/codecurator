@@ -4,6 +4,8 @@ import {
   LanguageClientOptions,
   ServerOptions,
 } from 'vscode-languageclient/node';
+import { execFile } from 'node:child_process';
+import { agentsIn, listNames, sharedAlready } from './ai';
 import { serverCommand, whyTitle } from './server';
 
 let client: LanguageClient | undefined;
@@ -35,6 +37,83 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
   context.subscriptions.push({ dispose: () => void client?.stop() });
 }
 
+/** The `curator` binary for a workspace folder, as the language server uses it. */
+function curatorFor(folder: string): string {
+  const config = vscode.workspace.getConfiguration('curator');
+  return serverCommand(config.get<string>('path'), process.env, vscode.workspace.isTrusted ? [folder] : []).command;
+}
+
+function runCurator(folder: string, args: string[]): Promise<string> {
+  return new Promise((resolve, reject) =>
+    execFile(curatorFor(folder), args, { cwd: folder, timeout: 120_000 }, (err, stdout, stderr) =>
+      err ? reject(new Error(`${err.message}\n${stderr}`)) : resolve(stdout),
+    ),
+  );
+}
+
+let output: vscode.OutputChannel | undefined;
+
+/** `curator ai setup --yes` in a workspace folder: rules, codebase map, summaries, MCP server, hooks. */
+async function shareWithAgents(folder?: string): Promise<void> {
+  folder ??= vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+  if (!folder) return;
+  output ??= vscode.window.createOutputChannel('Curator');
+  try {
+    const text = await vscode.window.withProgress(
+      { location: vscode.ProgressLocation.Notification, title: 'Curator: sharing context with AI agents…' },
+      () => runCurator(folder!, ['ai', 'setup', '--yes']),
+    );
+    output.append(text);
+    const pick = await vscode.window.showInformationMessage(
+      'Curator: your AI agents now start with the project\'s rules, codebase map (CODEMAP.md), folder summaries and the curator MCP server.',
+      'Show what changed',
+    );
+    if (pick) output.show();
+  } catch (e) {
+    vscode.window.showWarningMessage(
+      `Curator: could not share context (${e instanceof Error ? e.message.split('\n')[0] : e}). Install the CLI (npm i -D codecurator) or set "curator.path".`,
+    );
+  }
+}
+
+/** When a folder has AI agents set up and they do not have Curator's context yet: offer it, once. */
+async function offerAiShare(context: vscode.ExtensionContext): Promise<void> {
+  for (const f of vscode.workspace.workspaceFolders ?? []) {
+    const folder = f.uri.fsPath;
+    const key = `curator.aiOffer:${folder}`;
+    if (context.workspaceState.get(key) === 'never') continue;
+    const agents = agentsIn(folder);
+    if (agents.length === 0) continue;
+    const status = await runCurator(folder, ['ai', 'status', '--json']).catch(() => '');
+    if (status && sharedAlready(status)) continue;
+    const pick = await vscode.window.showInformationMessage(
+      `Curator found ${listNames(agents)} in ${f.name}. Share Curator's context with them (rules, codebase map, folder summaries, MCP server, after-edit hook) so they have it from the start?`,
+      'Share',
+      'Not now',
+      "Don't ask for this project",
+    );
+    if (pick === 'Share') await shareWithAgents(folder);
+    if (pick === "Don't ask for this project") await context.workspaceState.update(key, 'never');
+    return;
+  }
+}
+
+/** First install: what Curator does and where to start. */
+async function welcome(context: vscode.ExtensionContext): Promise<void> {
+  if (context.globalState.get('curator.welcomed')) return;
+  await context.globalState.update('curator.welcomed', true);
+  const pick = await vscode.window.showInformationMessage(
+    'Curator is installed. It organises every file into one standard layout, removes unused code safely, keeps TODOs and history next to the code, and gives AI agents a map of your project.',
+    'Get started',
+    'Share with AI agents',
+  );
+  if (pick === 'Get started') {
+    await vscode.commands.executeCommand('workbench.action.openWalkthrough', 'codecurator.curator#curator.start', false);
+  } else if (pick === 'Share with AI agents') {
+    await shareWithAgents();
+  }
+}
+
 async function showWhy(uri: string, symbol?: string): Promise<void> {
   if (!client) return;
   const text = await client.sendRequest<string>('curator/why', { uri, symbol });
@@ -64,6 +143,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         vscode.window.setStatusBarMessage('Curator: already in order', 3000);
       }
     }),
+    vscode.commands.registerCommand('curator.shareWithAgents', () => shareWithAgents()),
+    vscode.commands.registerCommand('curator.welcome', () =>
+      vscode.commands.executeCommand('workbench.action.openWalkthrough', 'codecurator.curator#curator.start', false),
+    ),
     vscode.commands.registerCommand('curator.restart', async () => {
       await client?.stop();
       client = undefined;
@@ -78,6 +161,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }),
   );
   await start(context);
+  // Not awaited: notifications must not hold up activation.
+  void welcome(context).then(() => offerAiShare(context));
 }
 
 export async function deactivate(): Promise<void> {

@@ -30,7 +30,8 @@
     "onLanguage:javascript",
     "onLanguage:javascriptreact",
     "onLanguage:typescript",
-    "onLanguage:typescriptreact"
+    "onLanguage:typescriptreact",
+    "onStartupFinished"
   ],
   "contributes": {
     "commands": [
@@ -45,6 +46,14 @@
       {
         "command": "curator.restart",
         "title": "Curator: Restart Language Server"
+      },
+      {
+        "command": "curator.shareWithAgents",
+        "title": "Curator: Share Context with AI Agents"
+      },
+      {
+        "command": "curator.welcome",
+        "title": "Curator: Get Started"
       }
     ],
     "configuration": {
@@ -61,7 +70,65 @@
           "description": "Path to the `curator` binary (default: the project's own `codecurator` from node_modules, else `curator` on PATH)."
         }
       }
-    }
+    },
+    "walkthroughs": [
+      {
+        "id": "curator.start",
+        "title": "Get started with Curator",
+        "description": "One standard layout for every file, unused code removed safely, notes next to the code, and context for AI agents.",
+        "steps": [
+          {
+            "id": "install",
+            "title": "Install the CLI",
+            "description": "Curator runs the `curator` CLI. Add it to the project so everyone uses the same version (`npm i -D codecurator`), or install it once on your machine.\n[Other ways to install](https://prasannakumarjl.github.io/codecurator/#get-started)",
+            "media": {
+              "markdown": "media/walkthrough/install.md"
+            }
+          },
+          {
+            "id": "organise",
+            "title": "Organise and clean a file",
+            "description": "Open a React or React Native file and run **Curator: Organise and Clean This File**, or use Fix All on save. Moves never change behaviour.\n[Organise this file](command:curator.organise)",
+            "media": {
+              "markdown": "media/walkthrough/organise.md"
+            },
+            "completionEvents": [
+              "onCommand:curator.organise"
+            ]
+          },
+          {
+            "id": "notes",
+            "title": "Notes and history next to the code",
+            "description": "`curator notes extract` moves TODOs and fix history into sidecar files under `.curator/`, anchored to symbols. A CodeLens shows them above each symbol.\n[Show notes for this file](command:curator.why)",
+            "media": {
+              "markdown": "media/walkthrough/notes.md"
+            },
+            "completionEvents": [
+              "onCommand:curator.why"
+            ]
+          },
+          {
+            "id": "ai",
+            "title": "Share context with AI agents",
+            "description": "Give Claude Code, Cursor, Copilot and AGENTS.md agents the project's rules, a codebase map, folder summaries and the curator MCP server, so they have it from their first session.\n[Share with AI agents](command:curator.shareWithAgents)",
+            "media": {
+              "markdown": "media/walkthrough/ai.md"
+            },
+            "completionEvents": [
+              "onCommand:curator.shareWithAgents"
+            ]
+          },
+          {
+            "id": "ci",
+            "title": "Keep it in CI",
+            "description": "`curator check` reports what would change without writing and exits 1 when something would. Use the GitHub Action or the Prettier / ESLint plugins.",
+            "media": {
+              "markdown": "media/walkthrough/ci.md"
+            }
+          }
+        ]
+      }
+    ]
   },
   "scripts": {
     "compile": "tsc -p .",
