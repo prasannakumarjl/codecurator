@@ -222,6 +222,79 @@ jobs:
     return out;
   }
 
+  // ---- a prompt for a coding agent that does the same steps (docs/setup-prompts.md)
+  function agentPrompt() {
+    const stack = STACKS.find((s) => s.id === state.stack);
+    const use = state.use;
+    const repo = `https://github.com/${REPO}`;
+    const cli = stack.js
+      ? "Install the CLI as a dev dependency with the package manager this project uses (`npm i -D codecurator`, `pnpm add -D codecurator`, `yarn add -D codecurator` or `bun add -d codecurator`)."
+      : `Install the CLI once on this machine: \`${MACHINE.find((m) => m.id === os).code}\` (or \`npm i -g codecurator\`).`;
+    const init = "Run `npx curator init --ai`: it writes `curator.config.json` for the detected stack and shares Curator's context with the AI agents set up here (rules in each agent's instructions file, CODEMAP.md, folder summaries, the curator MCP server, the after-edit hook). If it reports no agent, run `npx curator ai setup --yes --agent <you>` (claude, cursor, copilot, windsurf or agents).";
+    const check = `Run \`npx curator check --all${stack.dir === "." ? "" : " " + stack.dir}\` and show me what Curator would change, grouped by file. Do not change any source file until I say so.`;
+    const intro = `Set up Curator (${repo}) in this ${stack.label} project. Curator organises every file into one standard layout, removes unused code only when it is safe, keeps TODOs and history next to the code, and gives AI agents a map of the project.`;
+    const list = (items) => items.map((t, i) => `${i + 1}. ${t}`).join("\n");
+    if (use === "vscode" || use === "cursor") {
+      const cmd = use === "cursor" ? "cursor" : "code";
+      return `${intro}\n\n${list([
+        `Install the editor extension "codecurator.curator": \`${cmd} --install-extension codecurator.curator\`. If that command is not available, tell me to install "Curator" from the Extensions view.`,
+        cli, init, check,
+        "Tell me how to use it in the editor: \"Curator: Organise and Clean This File\", Fix All on save, and the notes CodeLens.",
+      ])}`;
+    }
+    if (use === "jetbrains") {
+      return `${intro}\n\n${list([
+        "Install the IDE plugin \"dev.codecurator.curator\": if an IDE launcher is available (`idea`, `webstorm`, `studio`, `pycharm`, `goland` …), run `<launcher> installPlugins dev.codecurator.curator`; otherwise tell me to install \"Curator\" from Settings | Plugins | Marketplace and restart the IDE.",
+        cli + " Print the path of the installed binary so I can set it in Settings | Tools | Curator if the IDE does not find it.",
+        init, check,
+        "Tell me how to use it in the IDE: Code | Curate File, curate on save in Settings | Tools | Curator, and Tools | Curator for AI agents.",
+      ])}`;
+    }
+    if (use === "prettier") {
+      return `${intro}\n\n${list([
+        "Add `codecurator` and `prettier-plugin-curator` as dev dependencies with this project's package manager.",
+        "Add \"prettier-plugin-curator\" to the `plugins` list of the existing Prettier configuration, keeping every other option and plugin (create `.prettierrc` with `{ \"plugins\": [\"prettier-plugin-curator\"] }` only if there is none).",
+        init,
+        "Run `npx prettier --check .` and show me which files would change. Do not write any file until I say so.",
+      ])}`;
+    }
+    if (use === "eslint") {
+      return `${intro}\n\n${list([
+        "Add `codecurator` and `eslint-plugin-curator` as dev dependencies with this project's package manager.",
+        "In the flat config (`eslint.config.js` / `.mjs` / `.ts`), `import curator from 'eslint-plugin-curator'` and add `curator.configs.recommended`, keeping everything else.",
+        init,
+        "Run `npx eslint .` and show me the `curator/curated` reports, grouped by file. Do not run `--fix` until I say so.",
+      ])}`;
+    }
+    if (use === "github") {
+      return `Add a Curator (${repo}) check to this project's pull requests.\n\n${list([
+        `Create \`.github/workflows/curator.yml\`: on \`pull_request\`, check out with \`fetch-depth: 0\`, then \`uses: ${REPO}@${VERSION}\` with \`command: check\`. Follow the repository's existing workflow style.`,
+        "If there is no `curator.config.json`, run `npx -y codecurator init` to write one.",
+        "Run `npx -y codecurator check` and show me what the check would flag on this branch. Do not change source files.",
+      ])}`;
+    }
+    const claude = use === "claude"
+      ? "\n\n(For the Claude Code plugin, I type `/plugin marketplace add prasannakumarjl/codecurator` and `/plugin install curator@codecurator` myself.)"
+      : "";
+    return `${intro}\n\n${list([
+      cli, init, check,
+      "Tell me which files you added or changed, and how I use Curator from now on (`npx curator` curates the files changed on this branch; `npx curator check` is for CI).",
+    ])}${claude}`;
+  }
+
+  // Projects without package.json run the machine install's `curator`, not `npx curator`.
+  function agentPromptFor() {
+    const text = agentPrompt();
+    return STACKS.find((s) => s.id === state.stack).js ? text : text.replace(/npx -y codecurator/g, "curator").replace(/npx curator/g, "curator");
+  }
+
+  function promptBox() {
+    return el("div", { class: "agent-prompt" },
+      el("h3", {}, "Or let your coding agent do it"),
+      p("Paste this into Claude Code, Cursor, Copilot or any coding agent. It installs and sets up Curator, shares its context with your agents and shows what would change, without changing source files until you say so."),
+      code(agentPromptFor(), { prompt: false }));
+  }
+
   // ---- render
   const root = document.getElementById("install");
   if (!root) return;
@@ -253,6 +326,9 @@ jobs:
     chips(stackChips, STACKS, "stack");
     chips(useChips, USES.filter((u) => !u.js || stack.js), "use");
     list.replaceChildren(...steps());
+    let box = root.querySelector(".agent-prompt");
+    const next = promptBox();
+    if (box) box.replaceWith(next); else list.after(next);
   }
 
   // Language links lower on the page set the stack without a reload.

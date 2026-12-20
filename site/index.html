@@ -676,6 +676,17 @@
   .mlines i[data-s="handlers"], .legend [data-s="handlers"]::before { opacity: .5; }
   .mlines i[data-s="render"], .legend [data-s="render"]::before { opacity: .5; }
   .mlines i[data-s="constants"] { opacity: .5; }
+
+  /* installer: the same setup as a prompt for a coding agent */
+  .agent-prompt { margin-top: 28px; padding: 22px 22px 18px; border-radius: var(--r-lg); border: 1px dashed rgba(139,92,246,.45);
+    background: linear-gradient(180deg, rgba(139,92,246,.07), rgba(139,92,246,.02)); }
+  .agent-prompt h3 { margin: 0 0 6px; font-size: 17px; color: var(--white); }
+  .agent-prompt h3::before { content: "✦ "; color: var(--violet-soft); }
+  .agent-prompt > p { margin: 0 0 14px; color: var(--muted); font-size: 14.5px; }
+  .agent-prompt .code { margin: 0; }
+  .agent-prompt .code::before { background: var(--violet); }
+  .agent-prompt .code pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.65; max-height: 330px; overflow-y: auto; }
+
 </style>
 </head>
 <body>
