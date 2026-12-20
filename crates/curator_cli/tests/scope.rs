@@ -14,7 +14,15 @@ fn run(dir: &Path, args: &[&str]) -> String {
 
 fn git(dir: &Path, args: &[&str]) {
     let ok = Command::new("git")
-        .args(["-c", "user.email=t@t", "-c", "user.name=t"])
+        // Whatever the developer's own git config says about signing.
+        .args([
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "-c",
+            "commit.gpgsign=false",
+        ])
         .args(args)
         .current_dir(dir)
         .status()

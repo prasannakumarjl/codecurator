@@ -735,7 +735,7 @@
         <span class="cmdline"><span><span class="p">$ </span>npm i -D codecurator</span><button class="copy" type="button" data-copy="npm i -D codecurator">Copy</button></span>
         <a href="#install">Other ways to install ↓</a>
       </div>
-      <p class="meta"><a class="ver" data-version-link href="https://github.com/prasannakumarjl/codecurator/releases"><b data-version>v0.1.4</b> release notes</a><span><b>Free &amp; open source</b> · MIT licence</span></p>
+      <p class="meta"><a class="ver" data-version-link href="https://github.com/prasannakumarjl/codecurator/releases"><b data-version>v0.1.5</b> release notes</a><span><b>Free &amp; open source</b> · MIT licence</span></p>
     </div>
     <div class="hero-demo">
       <div data-curator-demo></div>
@@ -810,6 +810,7 @@
         then the return. Open any file and you know where to look.</p>
         <ul class="ticks">
           <li><b>Every file kind</b>: components, hooks, slices, sagas, tests, stories, routes and types, plus class components.</li>
+          <li><b>Tests, one rule in every language</b>: mocks and shared fields, hooks in the order they run, tests in their order, then helpers.</li>
           <li><b>Imports grouped</b>: framework, packages, aliases, relative, styles, assets. Side-effect imports are never moved.</li>
           <li><b>Your order, if you prefer</b>: sections, their order, team hook lists and per-path overrides live in <code>curator.config.json</code>.</li>
         </ul>
@@ -897,6 +898,8 @@ loaded for its side effects; level `aggressive` removes it</pre></div></figure><
         <div class="also">
           <div><h3>File outlines <code>outline</code></h3><p>Each section of a file with its line range, so an agent opens the lines it needs.</p></div>
           <div><h3>After-edit hooks <code>hook</code></h3><p>The Claude Code plugin and the Cursor hook curate each file right after the agent writes it.</p></div>
+          <div><h3>One-step sharing <code>ai setup</code></h3><p>Finds the project's agents and gives them the rules, map, summaries, MCP server and hook at once.</p></div>
+          <div><h3>Setup by prompt <code>ai prompt</code></h3><p>Paste one prompt into your coding agent and it installs and sets up Curator for your stack.</p></div>
         </div>
         <p class="note">We have not measured the token saving yet. A public before-and-after benchmark on real agent tasks is planned.</p>
       </div>
@@ -917,7 +920,7 @@ loaded for its side effects; level `aggressive` removes it</pre></div></figure><
       <div class="tool"><span class="role">Types</span><h3>TypeScript</h3><p>Untouched. Curator reorders and removes only what nothing uses, so types and behaviour stay as they were.</p></div>
       <div class="tool me"><span class="role">Structure</span><h3>Curator</h3><p>One layout for every file, cleaned of what nothing uses, with history beside the code. On changed files by default.</p></div>
     </div>
-    <div class="wf-code"><figure class="panel src plain"><figcaption><span class="dots"></span><b>Prettier</b> · on save and format</figcaption><div class="rows"><div class="row"><code><span class="c">// .prettierrc</span></code></div><div class="row"><code>{ "plugins": ["prettier-plugin-curator"] }</code></div></div></figure><figure class="panel src plain"><figcaption><span class="dots"></span><b>ESLint</b> · in your linter</figcaption><div class="rows"><div class="row"><code><span class="c">// eslint.config.js</span></code></div><div class="row"><code><span class="k">import</span> curator <span class="k">from</span> <span class="s">'eslint-plugin-curator'</span>;</code></div><div class="row"><code> </code></div><div class="row"><code><span class="k">export</span> default [</code></div><div class="row"><code>  curator.configs.recommended,</code></div><div class="row"><code>];</code></div></div></figure><figure class="panel src plain"><figcaption><span class="dots"></span><b>GitHub Actions</b> · on pull requests</figcaption><div class="rows"><div class="row"><code># .github/workflows/curator.yml</code></div><div class="row"><code>- uses: actions/checkout@v4</code></div><div class="row"><code>  with:</code></div><div class="row"><code>    fetch-depth: <span class="n">0</span></code></div><div class="row"><code>- uses: prasannakumarjl/codecurator@v0.<span class="n">1</span>.<span class="n">4</span></code></div><div class="row"><code>  with:</code></div><div class="row"><code>    command: check</code></div></div></figure></div>
+    <div class="wf-code"><figure class="panel src plain"><figcaption><span class="dots"></span><b>Prettier</b> · on save and format</figcaption><div class="rows"><div class="row"><code><span class="c">// .prettierrc</span></code></div><div class="row"><code>{ "plugins": ["prettier-plugin-curator"] }</code></div></div></figure><figure class="panel src plain"><figcaption><span class="dots"></span><b>ESLint</b> · in your linter</figcaption><div class="rows"><div class="row"><code><span class="c">// eslint.config.js</span></code></div><div class="row"><code><span class="k">import</span> curator <span class="k">from</span> <span class="s">'eslint-plugin-curator'</span>;</code></div><div class="row"><code> </code></div><div class="row"><code><span class="k">export</span> default [</code></div><div class="row"><code>  curator.configs.recommended,</code></div><div class="row"><code>];</code></div></div></figure><figure class="panel src plain"><figcaption><span class="dots"></span><b>GitHub Actions</b> · on pull requests</figcaption><div class="rows"><div class="row"><code># .github/workflows/curator.yml</code></div><div class="row"><code>- uses: actions/checkout@v4</code></div><div class="row"><code>  with:</code></div><div class="row"><code>    fetch-depth: <span class="n">0</span></code></div><div class="row"><code>- uses: prasannakumarjl/codecurator@v0.<span class="n">1</span>.<span class="n">5</span></code></div><div class="row"><code>  with:</code></div><div class="row"><code>    command: check</code></div></div></figure></div>
   </div>
 </section>
 
@@ -985,7 +988,7 @@ target/release/curator_bench --curator target/release/curator --corpus-dir bench
       <div class="principle key"><span class="num">03</span><h3>Leaves uncertain files untouched</h3><p>Parse errors, unknown decorators, cycles and <code>curator-ignore</code> comments mean the file stays as written, with the reason reported.</p></div>
       <div class="principle"><span class="num">04</span><h3>Keeps changes reviewable</h3><p>Span edits, not a reprint: untouched text stays byte for byte. A second run changes nothing. <code>curator check</code> shows the diff first.</p></div>
       <div class="principle"><span class="num">05</span><h3>Respects your workflow</h3><p>Changed files by default, so there is no big-bang reformat. <code>--all</code> when you want everything. Nothing is committed for you.</p></div>
-      <div class="principle"><span class="num">06</span><h3>Tested on real code</h3><p>Fixtures for every case, a check that every run is repeatable, and the three open-source apps above in CI.</p></div>
+      <div class="principle"><span class="num">06</span><h3>Tested on real code</h3><p>Fixtures for every case, a check that every run is repeatable, the three apps above in CI, and 22 open-source projects across every supported framework before a release.</p></div>
     </div>
   </div>
 </section>
@@ -1054,8 +1057,9 @@ target/release/curator_bench --curator target/release/curator --corpus-dir bench
       <a class="lang" href="?stack=java#install">Java<i>organise</i></a>
       <a class="lang" href="?stack=go#install">Go<i>organise</i></a>
     </div>
-    <p class="libs">Also Expo and Remix. Knows Redux Toolkit, React Redux, Zustand, TanStack Query, Jest, Vitest and Storybook;
-    community packs for MobX, Valtio, XState and TanStack Router.</p>
+    <p class="libs">Also Expo and Remix. Knows Redux Toolkit, React Redux, Zustand, TanStack Query and Storybook;
+    tests in Jest, Vitest, Mocha, Cypress, Playwright, pytest, unittest, JUnit, TestNG, kotlin.test, Go, XCTest, Swift Testing
+    and flutter_test; community packs for MobX, Valtio, XState and TanStack Router.</p>
   </div>
 </section>
 
@@ -1079,7 +1083,7 @@ target/release/curator_bench --curator target/release/curator --corpus-dir bench
 
 <footer>
   <div class="wrap">
-    <span>curator <a data-version-link href="https://github.com/prasannakumarjl/codecurator/releases"><span data-version>v0.1.4</span></a> · Free &amp; open source under the MIT licence</span>
+    <span>curator <a data-version-link href="https://github.com/prasannakumarjl/codecurator/releases"><span data-version>v0.1.5</span></a> · Free &amp; open source under the MIT licence</span>
     <nav aria-label="Footer">
       <a href="playground/">Playground</a>
       <a href="https://github.com/prasannakumarjl/codecurator#readme">Docs</a>

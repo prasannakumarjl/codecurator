@@ -1,7 +1,7 @@
 {
   "name": "@codecurator/playground",
   "license": "MIT",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "type": "module",
   "description": "Curator in the browser: paste a file, see it curated.",

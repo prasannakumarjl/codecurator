@@ -99,7 +99,7 @@ this project.
 Add a Curator (https://github.com/prasannakumarjl/codecurator) check to this project's pull requests.
 
 1. Create `.github/workflows/curator.yml`: on `pull_request`, check out with `fetch-depth: 0`, then
-   `uses: prasannakumarjl/codecurator@v0.1.4` with `command: check`. Follow the repository's existing workflow
+   `uses: prasannakumarjl/codecurator@v0.1.5` with `command: check`. Follow the repository's existing workflow
    style (runner, naming).
 2. If there is no `curator.config.json`, run `npx -y codecurator init` to write one.
 3. Run `npx -y codecurator check` locally and show me what the check would flag on this branch, so I can fix
