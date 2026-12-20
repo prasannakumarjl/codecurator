@@ -598,7 +598,7 @@ pub fn body_fingerprint(path: &Path, source: &str) -> Result<Vec<(String, Vec<St
     let allocator = Allocator::default();
     let program = Parser::new(&allocator, source, st).parse().program;
     let comments: Vec<Span> = program.comments.iter().map(|c| c.span).collect();
-    Ok(find_targets(&program)
+    let mut bodies: Vec<(String, Vec<String>)> = find_targets(&program)
         .iter()
         .map(|t| {
             let mut texts: Vec<String> = body_chunks(source, &comments, t.body)
@@ -608,7 +608,11 @@ pub fn body_fingerprint(path: &Path, source: &str) -> Result<Vec<(String, Vec<St
             texts.sort();
             (t.name.clone(), texts)
         })
-        .collect())
+        .collect();
+    // The top-level pass may move whole components (an `ErrorBoundary` after the default export):
+    // compare them as a set, not by position.
+    bodies.sort();
+    Ok(bodies)
 }
 
 /// Import bindings and side-effect import order of a file (see `imports::import_fingerprint`).

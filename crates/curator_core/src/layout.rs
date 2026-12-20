@@ -182,24 +182,53 @@ pub(crate) fn sort(nodes: &[Node], extra: &[(usize, usize)]) -> Result<Sorted, S
         Visiting,
         Done,
     }
-    fn emit(k: usize, preds: &[Vec<usize>], marks: &mut [Mark], order: &mut Vec<usize>) -> Result<(), usize> {
+    /// Emit `k` after everything it needs. What it needs, directly or not, comes in ideal order (not
+    /// direct needs first): the result then does not depend on where those statements started, so a
+    /// second run changes nothing.
+    fn emit(
+        k: usize,
+        preds: &[Vec<usize>],
+        rank_pos: &[usize],
+        marks: &mut [Mark],
+        order: &mut Vec<usize>,
+    ) -> Result<(), usize> {
         match marks[k] {
             Mark::Done => return Ok(()),
             Mark::Visiting => return Err(k),
             Mark::New => {}
         }
         marks[k] = Mark::Visiting;
-        for &p in &preds[k] {
-            emit(p, preds, marks, order)?;
+        let mut needed: Vec<usize> = Vec::new();
+        let mut seen = BTreeSet::new();
+        let mut stack: Vec<usize> = preds[k].clone();
+        while let Some(p) = stack.pop() {
+            // Done: already placed. Visiting: a cycle, which the recursion below reports in full.
+            if marks[p] != Mark::New || !seen.insert(p) {
+                continue;
+            }
+            needed.push(p);
+            stack.extend(preds[p].iter().copied());
+        }
+        needed.sort_by_key(|&p| rank_pos[p]);
+        for p in needed {
+            emit(p, preds, rank_pos, marks, order)?;
+        }
+        if let Some(&p) = preds[k].iter().find(|&&p| marks[p] == Mark::Visiting) {
+            return Err(p);
         }
         marks[k] = Mark::Done;
         order.push(k);
         Ok(())
     }
+    // Place of each statement in the ideal order.
+    let mut rank_pos = vec![0; n];
+    for (p, &k) in ideal.iter().enumerate() {
+        rank_pos[k] = p;
+    }
     let mut marks = vec![Mark::New; n];
     let mut order = Vec::with_capacity(n);
     for &k in &ideal {
-        if emit(k, &preds, &mut marks, &mut order).is_err() {
+        if emit(k, &preds, &rank_pos, &mut marks, &mut order).is_err() {
             let stuck: Vec<&str> = (0..n)
                 .filter(|&k| marks[k] == Mark::Visiting)
                 .map(|k| nodes[k].label)
@@ -269,6 +298,8 @@ pub(crate) enum Spacing {
     Blocks,
     /// Always (top-level declarations of Go, Kotlin).
     Always,
+    /// Always, two blank lines (top-level definitions of Python, PEP 8).
+    Wide,
 }
 
 /// [`rebuild`] with a [`Spacing`] for statements made adjacent.
@@ -287,13 +318,18 @@ pub(crate) fn rebuild_with(
                 .count()
                 >= 2
     };
+    let blank = if spacing == Spacing::Wide {
+        "\n\n\n"
+    } else {
+        "\n\n"
+    };
     let mut out = String::new();
     for (k, &i) in order.iter().enumerate() {
         if k > 0 {
             let prev = order[k - 1];
             let indent = indent_of(source, chunks[i].start);
             if group(prev) != group(i) {
-                out.push_str("\n\n");
+                out.push_str(blank);
                 out.push_str(indent);
             } else if prev + 1 == i {
                 // Same group, originally adjacent: keep the gap as it was.
@@ -307,10 +343,10 @@ pub(crate) fn rebuild_with(
                 out.push_str(
                     if blank_before(i)
                         || commented
-                        || spacing == Spacing::Always
+                        || matches!(spacing, Spacing::Always | Spacing::Wide)
                         || (spacing == Spacing::Blocks && multi_line(prev) && multi_line(i))
                     {
-                        "\n\n"
+                        blank
                     } else {
                         "\n"
                     },

@@ -1,0 +1,12 @@
+[
+  {
+    "severity": "info",
+    "code": "hoist",
+    "message": "module: `Glow` (main) kept above `Badge` (constants), which needs it first"
+  },
+  {
+    "severity": "info",
+    "code": "hoist",
+    "message": "module: `GLOW_CSS` (styles) kept above `Badge` (constants), which needs it first"
+  }
+]

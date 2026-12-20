@@ -20,6 +20,10 @@
 //! - **Go**: top-level declarations. Constants, variables and `init` functions (each in their order), then
 //!   each type followed by its `New…` constructors and its methods, then other functions.
 //!
+//! Tests follow one rule in every language: shared fields and fakes, lifecycle hooks in the order the runner
+//! calls them, tests in their order, helpers. Python test classes and pytest modules, Kotlin and Swift test
+//! classes (XCTest, Swift Testing), Go `_test.go` files and testify suites, Dart `flutter_test` blocks.
+//!
 //! Anything a pack does not recognise leaves its class (or file) unchanged. The result must parse without
 //! errors and hold the same lines as the input, or the file is left unchanged.
 
@@ -152,14 +156,18 @@ fn comments(root: Node) -> Vec<Span> {
 /// Cheap text test before parsing: could the file hold anything the pack organises?
 fn may_apply(source: &str, lang: Native) -> bool {
     match lang {
-        Native::Dart => source
-            .match_indices("extends ")
-            .any(|(i, m)| dart::BASES.iter().any(|b| source[i + m.len()..].starts_with(b))),
-        Native::Swift => source.contains("View"),
+        Native::Dart => {
+            source
+                .match_indices("extends ")
+                .any(|(i, m)| dart::BASES.iter().any(|b| source[i + m.len()..].starts_with(b)))
+                || (source.contains("main(") && (source.contains("setUp") || source.contains("tearDown")))
+        }
+        Native::Swift => source.contains("View") || source.contains("TestCase") || source.contains("@Test"),
         Native::Kotlin => {
             source.contains("@Composable") || source.contains("class ") || source.contains("object ")
         }
-        Native::Python | Native::Java => source.contains("class "),
+        Native::Python => source.contains("class ") || source.contains("def test"),
+        Native::Java => source.contains("class "),
         Native::Go => source.contains("func ") || source.contains("type "),
     }
 }
@@ -168,16 +176,24 @@ fn may_apply(source: &str, lang: Native) -> bool {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Pass {
     Members,
+    /// Dart `flutter_test` blocks at one depth: `main()` is 0, a `group` in it 1, … (deepest first).
+    Tests(u8),
     File,
 }
 
 fn targets(lang: Native, pass: Pass, root: Node, source: &str) -> Vec<Target> {
     match (lang, pass) {
         (Native::Dart, Pass::Members) => dart::targets(root, source),
-        (Native::Swift, Pass::Members) => swift::targets(root, source),
+        (Native::Dart, Pass::Tests(depth)) => dart::test_targets(root, source, depth),
+        (Native::Swift, Pass::Members) => {
+            let mut t = swift::targets(root, source);
+            t.extend(swift::test_targets(root, source));
+            t
+        }
         (Native::Kotlin, Pass::Members) => kotlin::class_targets(root, source),
         (Native::Kotlin, Pass::File) => kotlin::targets(root, source),
         (Native::Python, Pass::Members) => python::targets(root, source),
+        (Native::Python, Pass::File) => python::module_target(root, source),
         (Native::Java, Pass::Members) => java::targets(root, source),
         (Native::Go, Pass::File) => go::targets(root, source),
         _ => vec![],
@@ -207,7 +223,19 @@ pub(crate) fn organise_native(source: &str, _options: &Options, lang: Native) ->
     }
     drop(tree);
     let mut output = source.to_owned();
-    for pass in [Pass::Members, Pass::File] {
+    let passes: &[Pass] = if lang == Native::Dart && source.contains("main(") {
+        &[
+            Pass::Members,
+            Pass::Tests(3),
+            Pass::Tests(2),
+            Pass::Tests(1),
+            Pass::Tests(0),
+            Pass::File,
+        ]
+    } else {
+        &[Pass::Members, Pass::File]
+    };
+    for &pass in passes {
         let Some(tree) = parse(lang, &output) else {
             break;
         };
@@ -224,7 +252,7 @@ pub(crate) fn organise_native(source: &str, _options: &Options, lang: Native) ->
                     t.contains("curator-ignore") && !t.contains("curator-ignore-file")
                 })
             })
-            .filter_map(|t| plan(&output, &comments, t))
+            .filter_map(|t| plan(&output, &comments, t, lang))
             .collect();
         if !edits.is_empty() {
             output = apply_edits(&output, edits);
@@ -261,7 +289,7 @@ pub fn line_fingerprint(path: &Path, source: &str) -> Option<Vec<String>> {
     Some(lines)
 }
 
-fn plan(source: &str, comments: &[Span], t: &Target) -> Option<(Span, String)> {
+fn plan(source: &str, comments: &[Span], t: &Target, lang: Native) -> Option<(Span, String)> {
     let n = t.members.len();
     if n < 2 {
         return None;
@@ -283,7 +311,9 @@ fn plan(source: &str, comments: &[Span], t: &Target) -> Option<(Span, String)> {
         &all,
         &order,
         &|i| t.members[i].rank,
-        if t.file_level {
+        if t.file_level && lang == Native::Python {
+            Spacing::Wide
+        } else if t.file_level {
             Spacing::Always
         } else {
             Spacing::Blocks
@@ -392,6 +422,103 @@ mod dart {
             .collect()
     }
 
+    // `flutter_test` / `package:test` block groups, in order: shared values and local functions (in their
+    // order: Dart reads a local name only after its declaration), hooks in run order, tests and groups
+    // (in their order).
+    const T_SHARED: usize = 0;
+    const T_HOOKS: usize = 1;
+    const T_TESTS: usize = 2;
+    const HOOKS: &[&str] = &["setUpAll", "setUp", "tearDown", "tearDownAll"];
+
+    /// The function a statement calls (`setUp(() { … })` → `setUp`), with the call.
+    fn called<'t>(n: Node<'t>, source: &'t str) -> Option<(&'t str, Node<'t>)> {
+        if n.kind() != "expression_statement" {
+            return None;
+        }
+        let call = child_of_kind(n, "call_expression")?;
+        let f = call.child_by_field_name("function")?;
+        (f.kind() == "identifier").then(|| (node_text(source, f), call))
+    }
+
+    fn is_test_call(name: &str) -> bool {
+        name == "group" || name.starts_with("test") || name.ends_with("Test") || name.starts_with("patrol")
+    }
+
+    /// The block of the closure a call is given last (`group('x', () { … })`).
+    fn closure_block<'t>(call: Node<'t>) -> Option<Node<'t>> {
+        let args = child_of_kind(call, "arguments")?;
+        let f = named_children(args)
+            .into_iter()
+            .rev()
+            .find(|a| a.kind() == "function_expression")?;
+        child_of_kind(f.child_by_field_name("body")?, "block")
+    }
+
+    pub(super) fn test_targets(root: Node, source: &str, depth: u8) -> Vec<Target> {
+        let Some(main) = named_children(root).into_iter().find(|n| {
+            n.kind() == "function_declaration"
+                && n.child_by_field_name("signature")
+                    .and_then(|s| s.child_by_field_name("name"))
+                    .is_some_and(|id| node_text(source, id) == "main")
+        }) else {
+            return vec![];
+        };
+        let Some(block) = child_of_kind(main, "function_body").and_then(|b| child_of_kind(b, "block")) else {
+            return vec![];
+        };
+        let mut level = vec![block];
+        for _ in 0..depth {
+            level = level
+                .iter()
+                .flat_map(|b| named_children(*b))
+                .filter_map(|n| called(n, source).filter(|(f, _)| *f == "group"))
+                .filter_map(|(_, call)| closure_block(call))
+                .collect();
+        }
+        level
+            .into_iter()
+            .filter_map(|b| test_block(main, b, source))
+            .collect()
+    }
+
+    fn test_block(holder: Node, block: Node, source: &str) -> Option<Target> {
+        let nodes: Vec<Node> = named_children(block)
+            .into_iter()
+            .filter(|c| !is_comment(*c))
+            .collect();
+        let mut seen_test = false;
+        let mut members = Vec::with_capacity(nodes.len());
+        for (i, n) in nodes.iter().enumerate() {
+            let (rank, sub) = match called(*n, source) {
+                Some((f, _)) if HOOKS.contains(&f) => (T_HOOKS, HOOKS.iter().position(|h| *h == f)?),
+                Some((f, _)) if is_test_call(f) => {
+                    seen_test = true;
+                    (T_TESTS, 0)
+                }
+                // Other calls run now (`TestWidgetsFlutterBinding.ensureInitialized()`): they may move
+                // above hooks, never above a test or group (whose body also runs now).
+                _ if n.kind() == "local_function_declaration" => (T_SHARED, 0),
+                _ if matches!(n.kind(), "expression_statement" | "local_variable_declaration") => {
+                    if seen_test && node_text(source, *n).contains('(') {
+                        return None;
+                    }
+                    (T_SHARED, 0)
+                }
+                _ => return None,
+            };
+            let mut m = Member::new(*n, rank, sub);
+            m.anchor = i;
+            members.push(m);
+        }
+        Some(Target {
+            from: block.start_byte() as u32 + 1,
+            to: (block.end_byte() as u32).saturating_sub(1),
+            members,
+            holder: holder.start_byte() as u32,
+            file_level: false,
+        })
+    }
+
     fn member(m: Node, source: &str) -> Option<(usize, usize)> {
         if m.kind() != "member_declaration" {
             return None;
@@ -498,6 +625,102 @@ mod swift {
                 Some(t)
             })
             .collect()
+    }
+
+    // Test class groups, in order: nested types (fakes), static members, stored and computed properties
+    // (in their order), `init`, lifecycle in run order, tests (in their order), helpers.
+    const T_TYPES: usize = 0;
+    const T_STATIC: usize = 1;
+    const T_PROPERTIES: usize = 2;
+    const T_INIT: usize = 3;
+    const T_LIFECYCLE: usize = 4;
+    const T_TESTS: usize = 5;
+    const T_HELPERS: usize = 6;
+
+    /// XCTest case classes (`: XCTestCase`) and Swift Testing suites (`@Suite`, or `@Test` methods).
+    pub(super) fn test_targets(root: Node, source: &str) -> Vec<Target> {
+        named_children(root)
+            .into_iter()
+            .filter(|c| c.kind() == "class_declaration")
+            .filter_map(|c| {
+                let body = child_of_kind(c, "class_body")?;
+                let xctest = children(c)
+                    .into_iter()
+                    .filter(|s| s.kind() == "inheritance_specifier")
+                    .any(|s| node_text(source, s).trim().ends_with("TestCase"));
+                let suite = attributes(c, source).contains(&"Suite")
+                    || named_children(body).into_iter().any(|m| {
+                        m.kind() == "function_declaration" && attributes(m, source).contains(&"Test")
+                    });
+                if !xctest && !suite {
+                    return None;
+                }
+                body_target(c, body, &|m| test_member(m, source, xctest))
+            })
+            .collect()
+    }
+
+    /// Attribute names of a declaration (`@Test(.tags(.x))` → `Test`).
+    fn attributes<'s>(n: Node, source: &'s str) -> Vec<&'s str> {
+        child_of_kind(n, "modifiers")
+            .map(|m| {
+                children(m)
+                    .into_iter()
+                    .filter(|a| a.kind() == "attribute")
+                    .map(|a| {
+                        node_text(source, a)
+                            .trim_start_matches('@')
+                            .split(|c: char| c == '(' || c.is_whitespace())
+                            .next()
+                            .unwrap_or("")
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    fn test_member(n: Node, source: &str, xctest: bool) -> Option<(usize, usize)> {
+        Some(match n.kind() {
+            "class_declaration" | "protocol_declaration" | "typealias_declaration" => (T_TYPES, 0),
+            "property_declaration" if is_static(n, source) => (T_STATIC, 0),
+            "property_declaration" => (T_PROPERTIES, 0),
+            // Swift Testing makes an instance per test: `init` runs before it, `deinit` after.
+            "init_declaration" => (T_INIT, 0),
+            "deinit_declaration" => (T_LIFECYCLE, 4),
+            "subscript_declaration" => (T_HELPERS, 0),
+            "function_declaration" => {
+                let name = n.child_by_field_name("name").map_or("", |x| node_text(source, x));
+                let head =
+                    child_of_kind(n, "function_body").map_or("", |b| &source[n.start_byte()..b.start_byte()]);
+                let is_async = head.split_whitespace().any(|w| w == "async");
+                let class_level = is_static(n, source);
+                // XCTest: class `setUp`, then per test `setUp() async`, `setUpWithError`, `setUp`, the test,
+                // `tearDown`, `tearDownWithError`, `tearDown() async`, and class `tearDown` at the end.
+                let phase = match (name, class_level, is_async) {
+                    ("setUp", true, _) => Some(0),
+                    ("setUp", false, true) => Some(1),
+                    ("setUpWithError", false, _) => Some(2),
+                    ("setUp", false, false) => Some(3),
+                    ("tearDown", false, false) => Some(5),
+                    ("tearDownWithError", false, _) => Some(6),
+                    ("tearDown", false, true) => Some(7),
+                    ("tearDown", true, _) => Some(8),
+                    _ => None,
+                };
+                if let Some(k) = phase.filter(|_| xctest) {
+                    (T_LIFECYCLE, k)
+                } else if attributes(n, source).contains(&"Test")
+                    || (xctest && !class_level && name.starts_with("test"))
+                {
+                    (T_TESTS, 0)
+                } else if class_level {
+                    (T_STATIC, 0)
+                } else {
+                    (T_HELPERS, 0)
+                }
+            }
+            _ => return None,
+        })
     }
 
     fn is_static(n: Node, source: &str) -> bool {
@@ -718,24 +941,60 @@ mod kotlin {
         }
     }
 
-    // Class member groups, in order (Kotlin coding conventions, "class layout").
+    // Class member groups, in order (Kotlin coding conventions, "class layout"). In a test class (JUnit
+    // 4/5, kotlin.test, TestNG): lifecycle methods in the order they run, tests (in their order), helpers.
     const M_PROPERTIES: usize = 0;
     const M_CONSTRUCTORS: usize = 1;
-    const M_METHODS: usize = 2;
-    const M_COMPANION: usize = 3;
-    const M_NESTED: usize = 4;
+    const M_LIFECYCLE: usize = 2;
+    const M_TESTS: usize = 3;
+    const M_METHODS: usize = 4;
+    const M_COMPANION: usize = 5;
+    const M_NESTED: usize = 6;
 
-    /// The group of a class member.
-    pub(super) fn member(text: &str) -> Option<usize> {
+    /// Lifecycle annotations → when they run. (`kotlin.test.BeforeTest` runs before each test.)
+    const PHASES: &[(&str, usize)] = &[
+        ("BeforeSuite", 0),
+        ("BeforeAll", 1),
+        ("BeforeClass", 1),
+        ("BeforeEach", 2),
+        ("BeforeMethod", 2),
+        ("Before", 2),
+        ("BeforeTest", 2),
+        ("AfterEach", 3),
+        ("AfterMethod", 3),
+        ("After", 3),
+        ("AfterTest", 3),
+        ("AfterAll", 4),
+        ("AfterClass", 4),
+        ("AfterSuite", 5),
+    ];
+    const TEST_ANNOTATIONS: &[&str] = &[
+        "Test",
+        "ParameterizedTest",
+        "RepeatedTest",
+        "TestFactory",
+        "TestTemplate",
+    ];
+
+    /// The group of a class member, and its place in the group.
+    pub(super) fn member(text: &str) -> Option<(usize, usize)> {
         let h = head(text)?;
         match h.keyword {
             // Property initialisers and `init` blocks run in order: one group keeps it.
-            "val" | "var" | "init" => Some(M_PROPERTIES),
-            "constructor" => Some(M_CONSTRUCTORS),
-            "fun" if h.rest.trim_start().starts_with("interface") => Some(M_NESTED),
-            "fun" => Some(M_METHODS),
-            "object" if h.modifiers.contains(&"companion") => Some(M_COMPANION),
-            "class" | "interface" | "object" | "typealias" => Some(M_NESTED),
+            "val" | "var" | "init" => Some((M_PROPERTIES, 0)),
+            "constructor" => Some((M_CONSTRUCTORS, 0)),
+            "fun" if h.rest.trim_start().starts_with("interface") => Some((M_NESTED, 0)),
+            "fun" => Some(
+                if let Some((_, k)) = PHASES.iter().find(|(p, _)| h.annotations.contains(p)) {
+                    (M_LIFECYCLE, *k)
+                } else if h.annotations.iter().any(|a| TEST_ANNOTATIONS.contains(a)) {
+                    (M_TESTS, 0)
+                } else {
+                    (M_METHODS, 0)
+                },
+            ),
+            "object" if h.modifiers.contains(&"companion") => Some((M_COMPANION, 0)),
+            "class" | "interface" | "object" | "typealias" => Some((M_NESTED, 0)),
             _ => None,
         }
     }
@@ -751,7 +1010,7 @@ mod kotlin {
             })
             .filter_map(|c| {
                 let body = child_of_kind(c, "class_body")?;
-                body_target(c, body, &|m| member(node_text(source, m)).map(|r| (r, 0)))
+                body_target(c, body, &|m| member(node_text(source, m)))
             })
             .collect()
     }
@@ -806,6 +1065,42 @@ mod python {
         "typing.overload",
     ];
     const CONSTRUCTORS: &[&str] = &["__new__", "__init__", "__post_init__"];
+    /// unittest and pytest (xunit style) lifecycle methods, in the order they run.
+    const PHASES: &[(&str, usize)] = &[
+        ("setUpClass", 0),
+        ("setup_class", 0),
+        ("setUp", 1),
+        ("setup_method", 1),
+        ("setup", 1),
+        ("asyncSetUp", 2),
+        ("asyncTearDown", 3),
+        ("tearDown", 4),
+        ("teardown_method", 4),
+        ("teardown", 4),
+        ("tearDownClass", 5),
+        ("teardown_class", 5),
+    ];
+    /// Module-level pytest (xunit style) lifecycle functions, in the order they run.
+    const MODULE_PHASES: &[(&str, usize)] = &[
+        ("setup_module", 0),
+        ("setUpModule", 0),
+        ("setup_function", 1),
+        ("teardown_function", 2),
+        ("teardown_module", 3),
+        ("tearDownModule", 3),
+    ];
+    // Groups of a test class and of a pytest module, in order: shared values, fixtures, lifecycle in run
+    // order, tests (in their order), helpers (in their order).
+    const T_FIXTURES: usize = 3;
+    const T_LIFECYCLE: usize = 4;
+    const T_TESTS: usize = 5;
+    const T_HELPERS: usize = 6;
+
+    fn is_fixture(decorators: &[String]) -> bool {
+        decorators
+            .iter()
+            .any(|d| d == "fixture" || d.ends_with(".fixture") || d.ends_with("_fixture"))
+    }
 
     // Groups, in order.
     const DOCSTRING: usize = 0;
@@ -829,6 +1124,200 @@ mod python {
                 class_target(n, class, source)
             })
             .collect()
+    }
+
+    /// The parts of a def that Python evaluates when the def runs: decorators, default values,
+    /// annotations.
+    fn evaluated_at_def(n: Node, f: Node, source: &str) -> String {
+        let mut t = String::new();
+        for d in children(n).into_iter().filter(|c| c.kind() == "decorator") {
+            t.push_str(node_text(source, d));
+            t.push('\n');
+        }
+        if let Some(params) = f.child_by_field_name("parameters") {
+            for p in named_children(params) {
+                for field in ["value", "type"] {
+                    if let Some(v) = p.child_by_field_name(field) {
+                        t.push_str(node_text(source, v));
+                        t.push('\n');
+                    }
+                }
+            }
+        }
+        if let Some(r) = f.child_by_field_name("return_type") {
+            t.push_str(node_text(source, r));
+        }
+        t
+    }
+
+    /// The class a top-level statement defines, through decorators.
+    fn class_of(n: Node<'_>) -> Option<Node<'_>> {
+        match n.kind() {
+            "class_definition" => Some(n),
+            "decorated_definition" => child_of_kind(n, "class_definition"),
+            _ => None,
+        }
+    }
+
+    /// `class TestCart:`, `class CartTests(unittest.TestCase):`, `class T(IsolatedAsyncioTestCase):`.
+    fn is_test_class(class: Node, source: &str) -> bool {
+        let name = child_of_kind(class, "identifier").map_or("", |n| node_text(source, n));
+        let bases = child_of_kind(class, "argument_list").map_or("", |a| node_text(source, a));
+        name.starts_with("Test") || bases.contains("TestCase")
+    }
+
+    /// A pytest module: its top-level functions and classes, when it holds tests. Statements (imports,
+    /// constants, `pytestmark`, other classes) keep their order and come first; then fixtures, lifecycle
+    /// functions, tests and test classes, helpers. Anything evaluated when the module loads (a statement,
+    /// a decorator, a default value, a class body) that names a moving function leaves the file unchanged.
+    pub(super) fn module_target(root: Node, source: &str) -> Vec<Target> {
+        let nodes: Vec<Node> = named_children(root)
+            .into_iter()
+            .filter(|c| !is_comment(*c))
+            .collect();
+        let def_name = |n: Node| -> Option<String> {
+            let (f, _) = def_of(n, source)?;
+            Some(node_text(source, child_of_kind(f, "identifier")?).to_owned())
+        };
+        let test_class = |n: Node| class_of(n).is_some_and(|c| is_test_class(c, source));
+        let names: Vec<String> = nodes.iter().filter_map(|n| def_name(*n)).collect();
+        if !names.iter().any(|n| n.starts_with("test")) && !nodes.iter().any(|n| test_class(*n)) {
+            return vec![];
+        }
+        let mut seen = std::collections::BTreeSet::new();
+        if !names.iter().all(|n| seen.insert(n.as_str())) {
+            return vec![];
+        }
+        let named = |t: &str| names.iter().any(|n| mentions(t, n));
+        let mut members = Vec::with_capacity(nodes.len());
+        // What each moving def or test class reads as the module loads, and what each statement assigns:
+        // a statement that moves up must not reassign a name read above it.
+        let mut reads: Vec<(usize, String)> = Vec::new();
+        let mut assigns: Vec<(usize, Vec<String>)> = Vec::new();
+        for (i, n) in nodes.iter().enumerate() {
+            let (rank, sub) = if let Some((f, decorators)) = def_of(*n, source) {
+                // Decorators, defaults and annotations run when the def runs (parameter names do not:
+                // pytest fixtures are asked for by name).
+                let evaluated = evaluated_at_def(*n, f, source);
+                if named(&evaluated) {
+                    return vec![];
+                }
+                reads.push((i, evaluated));
+                let name = def_name(*n).unwrap_or_default();
+                if is_fixture(&decorators) {
+                    (T_FIXTURES, 0)
+                } else if let Some((_, k)) = MODULE_PHASES.iter().find(|(p, _)| *p == name) {
+                    (T_LIFECYCLE, *k)
+                } else if name.starts_with("test") {
+                    (T_TESTS, 0)
+                } else {
+                    (T_HELPERS, 0)
+                }
+            } else {
+                // Statements and classes run as the module loads: before any moving def, so they must not
+                // need one. A test class's own methods may (they run later).
+                let runs_now = match class_of(*n) {
+                    Some(c) => {
+                        let body = child_of_kind(c, "block");
+                        let mut t =
+                            source[n.start_byte()..body.map_or(c.end_byte(), |b| b.start_byte())].to_owned();
+                        for s in body.map(named_children).unwrap_or_default() {
+                            if def_of(s, source).is_none() {
+                                t.push('\n');
+                                t.push_str(node_text(source, s));
+                            }
+                        }
+                        t
+                    }
+                    // Imports bind names; they never read the module's own.
+                    None if matches!(
+                        n.kind(),
+                        "import_statement" | "import_from_statement" | "future_import_statement"
+                    ) =>
+                    {
+                        String::new()
+                    }
+                    None => node_text(source, *n).to_owned(),
+                };
+                if named(&runs_now) {
+                    return vec![];
+                }
+                if test_class(*n) {
+                    reads.push((i, runs_now));
+                    (T_TESTS, 0)
+                } else {
+                    assigns.push((i, assigned_names(*n, source)));
+                    (BODY, 0)
+                }
+            };
+            let mut m = Member::new(*n, rank, sub);
+            m.anchor = i;
+            members.push(m);
+        }
+        for (i, read) in &reads {
+            if assigns
+                .iter()
+                .any(|(j, names)| j > i && names.iter().any(|n| mentions(read, n)))
+            {
+                return vec![];
+            }
+        }
+        vec![Target {
+            from: 0,
+            to: source.len() as u32,
+            members,
+            holder: 0,
+            file_level: true,
+        }]
+    }
+
+    /// Names a module-level statement binds: assignment targets, imports, a class.
+    fn assigned_names(n: Node, source: &str) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut collect = |t: Node| {
+            let mut stack = vec![t];
+            while let Some(x) = stack.pop() {
+                if x.kind() == "identifier" {
+                    out.push(node_text(source, x).to_owned());
+                } else if !matches!(x.kind(), "attribute" | "subscript") {
+                    stack.extend(named_children(x));
+                }
+            }
+        };
+        match n.kind() {
+            "expression_statement" => {
+                for a in named_children(n) {
+                    if matches!(a.kind(), "assignment" | "augmented_assignment")
+                        && let Some(left) = a.child_by_field_name("left")
+                    {
+                        collect(left);
+                    }
+                }
+            }
+            "import_statement" | "import_from_statement" => {
+                for c in named_children(n) {
+                    match c.kind() {
+                        "aliased_import" => {
+                            if let Some(alias) = c.child_by_field_name("alias") {
+                                collect(alias);
+                            }
+                        }
+                        "dotted_name" if c.prev_sibling().is_some_and(|p| p.kind() != "from") => {
+                            if let Some(first) = named_children(c).first() {
+                                collect(*first);
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            _ => {
+                if let Some(c) = class_of(n).and_then(|c| child_of_kind(c, "identifier")) {
+                    collect(c);
+                }
+            }
+        }
+        out
     }
 
     /// The function a member defines, with its decorators' names.
@@ -866,6 +1355,7 @@ mod python {
             })
             .collect();
         let names: Vec<&str> = defs.iter().flatten().map(|(n, _)| n.as_str()).collect();
+        let test = is_test_class(class, source);
         let mut members: Vec<Member> = Vec::with_capacity(nodes.len());
         for (i, n) in nodes.iter().enumerate() {
             let Some((name, decorators)) = &defs[i] else {
@@ -885,7 +1375,9 @@ mod python {
                         .iter()
                         .any(|s| d.strip_suffix(s) == Some(name.as_str()))
             };
-            if !decorators.iter().all(known) {
+            // Test methods carry markers (`@pytest.mark.…`, `@patch(…)`, `@unittest.skip…`): wrappers
+            // too, and a test class's methods keep their order inside each group.
+            if !test && !decorators.iter().all(known) {
                 return None;
             }
             // A def named like an earlier one (overloads, property setters) stays right after it.
@@ -899,6 +1391,14 @@ mod python {
             let has = |d: &str| decorators.iter().any(|x| x == d || x.ends_with(&format!(".{d}")));
             let (rank, sub) = if let Some(k) = CONSTRUCTORS.iter().position(|c| c == name) {
                 (INIT, k)
+            } else if test && is_fixture(decorators) {
+                (T_FIXTURES, 0)
+            } else if let Some((_, k)) = PHASES.iter().find(|(p, _)| test && p == name) {
+                (T_LIFECYCLE, *k)
+            } else if test && name.starts_with("test") {
+                (T_TESTS, 0)
+            } else if test {
+                (T_HELPERS, 0)
             } else if name.starts_with("__") && name.ends_with("__") {
                 (DUNDER, 0)
             } else if has("property") || has("cached_property") {
@@ -1049,12 +1549,36 @@ mod go {
 
     const HEADER: &[&str] = &["package_clause", "import_declaration"];
 
-    // Groups, in order.
+    // Groups, in order. In a test file: `TestMain`, then tests, benchmarks, fuzz tests and examples (in
+    // their order), then helpers.
     const CONSTANTS: usize = 0;
     const VARIABLES: usize = 1;
     const INITS: usize = 2;
     const TYPES: usize = 3;
-    const FUNCTIONS: usize = 4;
+    const TEST_MAIN: usize = 4;
+    const TESTS: usize = 5;
+    const FUNCTIONS: usize = 6;
+
+    /// testify suite lifecycle methods, in the order they run.
+    const SUITE_PHASES: &[&str] = &[
+        "SetupSuite",
+        "SetupTest",
+        "BeforeTest",
+        "AfterTest",
+        "TearDownTest",
+        "TearDownSuite",
+    ];
+
+    /// `TestX`, `Test_x`, `BenchmarkX`, `FuzzX`, `Example`, `ExampleX_y`: what `go test` runs.
+    pub(super) fn is_test_name(name: &str) -> bool {
+        if name.starts_with("Example") {
+            return true;
+        }
+        ["Test", "Benchmark", "Fuzz"].iter().any(|p| {
+            name.strip_prefix(p)
+                .is_some_and(|r| r.is_empty() || !r.starts_with(|c: char| c.is_lowercase()))
+        })
+    }
 
     /// `(s *Stack[T])` → `Stack`.
     fn receiver_type(receiver: &str) -> &str {
@@ -1090,6 +1614,7 @@ mod go {
                 }
             }
         }
+        let tests = source.contains("\"testing\"");
         let mut members = Vec::with_capacity(body.len());
         for (i, n) in body.iter().enumerate() {
             let (rank, sub, anchor) = match n.kind() {
@@ -1104,14 +1629,27 @@ mod go {
                         .and_then(|t| types.get(t));
                     match constructs {
                         _ if name == "init" => (INITS, 0, i),
+                        _ if tests && name == "TestMain" => (TEST_MAIN, 0, i),
+                        _ if tests && is_test_name(name) => (TESTS, 0, i),
                         Some(&t) => (TYPES, 1, t),
                         None => (FUNCTIONS, 0, i),
                     }
                 }
                 "method_declaration" => {
                     let receiver = child_of_kind(*n, "parameter_list").map_or("", |p| node_text(source, p));
+                    let name = child_of_kind(*n, "field_identifier").map_or("", |id| node_text(source, id));
+                    // A test suite's methods: lifecycle in run order, tests, helpers (each in their order).
+                    let slot = if !tests {
+                        2
+                    } else if let Some(k) = SUITE_PHASES.iter().position(|p| *p == name) {
+                        2 + k
+                    } else if name.starts_with("Test") {
+                        2 + SUITE_PHASES.len()
+                    } else {
+                        3 + SUITE_PHASES.len()
+                    };
                     match types.get(receiver_type(receiver)) {
-                        Some(&t) => (TYPES, 2, t),
+                        Some(&t) => (TYPES, slot, t),
                         None => (FUNCTIONS, 0, i),
                     }
                 }
@@ -1120,7 +1658,7 @@ mod go {
             // Sort key is (rank, sub, anchor): a type's constructors and methods follow it, so the type's
             // own position must come first.
             let mut m = Member::new(*n, rank, 0);
-            m.anchor = anchor * 3 + sub;
+            m.anchor = anchor * 16 + sub;
             members.push(m);
         }
         vec![Target {
@@ -1163,12 +1701,14 @@ mod tests {
     #[test]
     fn kotlin_members() {
         use super::kotlin::member;
-        assert_eq!(member("private val x = 1"), Some(0));
-        assert_eq!(member("init { load() }"), Some(0));
-        assert_eq!(member("constructor(a: Int) : this()"), Some(1));
-        assert_eq!(member("@Override\noverride fun f() {}"), Some(2));
-        assert_eq!(member("companion object { const val A = 1 }"), Some(3));
-        assert_eq!(member("data class Inner(val a: Int)"), Some(4));
+        assert_eq!(member("private val x = 1"), Some((0, 0)));
+        assert_eq!(member("init { load() }"), Some((0, 0)));
+        assert_eq!(member("constructor(a: Int) : this()"), Some((1, 0)));
+        assert_eq!(member("@BeforeEach fun setUp() {}"), Some((2, 2)));
+        assert_eq!(member("@org.junit.Test fun adds() {}"), Some((3, 0)));
+        assert_eq!(member("@Override\noverride fun f() {}"), Some((4, 0)));
+        assert_eq!(member("companion object { const val A = 1 }"), Some((5, 0)));
+        assert_eq!(member("data class Inner(val a: Int)"), Some((6, 0)));
     }
 
     #[test]

@@ -199,7 +199,9 @@ pub fn render(settings: &Settings) -> String {
             w,
             "- Redux Toolkit slices: initial state → slice → actions → selectors → default export.\n\
              - Sagas: workers → helpers → watchers.\n\
-             - Tests: `jest.mock` first; in `describe`: `before*` → `after*` → tests (test order kept).\n\
+             - Tests, every language: mocks and shared fields → lifecycle hooks in run order (`beforeAll` → \
+             `beforeEach` → `afterEach` → `afterAll`, `@BeforeEach`, `setUp` …) → tests in their original order \
+             → helpers.\n\
              - Storybook: meta → default export → stories.\n\
              - Routes (Next.js, Remix, Expo Router): config → metadata → static params → loader → action → \
              component → `ErrorBoundary`.\n\

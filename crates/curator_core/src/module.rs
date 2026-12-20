@@ -98,8 +98,14 @@ enum Role {
     StoryMeta,
     DefaultExport,
     Story,
+    /// `beforeAll`, `before`, `test.beforeAll`, `suiteSetup`.
+    HooksBeforeAll,
+    /// `beforeEach`, `test.beforeEach`, `setup`.
     HooksBefore,
+    /// `afterEach`, `test.afterEach`, `teardown`.
     HooksAfter,
+    /// `afterAll`, `after`, `test.afterAll`, `suiteTeardown`.
+    HooksAfterAll,
     Tests,
     /// `defineProps`, `defineEmits`, `defineModel`, `$props()`.
     Macro,
@@ -142,8 +148,10 @@ impl Role {
             Role::StoryMeta => "story meta",
             Role::DefaultExport => "exports",
             Role::Story => "stories",
-            Role::HooksBefore => "before hooks",
-            Role::HooksAfter => "after hooks",
+            Role::HooksBeforeAll => "before-all hooks",
+            Role::HooksBefore => "before-each hooks",
+            Role::HooksAfter => "after-each hooks",
+            Role::HooksAfterAll => "after-all hooks",
             Role::Tests => "tests",
             Role::Macro => "props and emits",
             Role::Composable => "composables",
@@ -190,10 +198,12 @@ fn order_for(kind: FileKind, options: &Options) -> Vec<Vec<Role>> {
             vec![Mock],
             types,
             vec![Constant, Styles],
-            vec![Helper, Exported, Main, PropsType, Statics, Wrappers],
+            vec![HooksBeforeAll],
             vec![HooksBefore],
             vec![HooksAfter],
+            vec![HooksAfterAll],
             vec![Tests],
+            vec![Helper, Exported, Main, PropsType, Statics, Wrappers],
             vec![DefaultExport],
         ],
         FileKind::Story => vec![
@@ -372,8 +382,12 @@ pub fn detect_kind(path: &Path, source: &str, program: &Program) -> FileKind {
 /// Chains: statements sharing a bit keep their relative order.
 const CHAIN_IMPURE: u32 = 1;
 const CHAIN_MOCK: u32 = 1 << 1;
+/// Each hook kind keeps its own order; a `beforeAll` may move above a `beforeEach` (the runner runs
+/// all `beforeAll` first whatever their place).
 const CHAIN_BEFORE: u32 = 1 << 2;
 const CHAIN_AFTER: u32 = 1 << 3;
+const CHAIN_BEFORE_ALL: u32 = 1 << 8;
+const CHAIN_AFTER_ALL: u32 = 1 << 9;
 const CHAIN_TESTS: u32 = 1 << 4;
 /// Composables, watchers and lifecycle hooks each keep their relative order (registration order).
 const CHAIN_COMPOSABLE: u32 = 1 << 5;
@@ -474,6 +488,22 @@ const TEST_CALLBACK_LAZY: &[&str] = &[
     "afterEach",
     "beforeAll",
     "afterAll",
+    "before",
+    "after",
+    "setup",
+    "teardown",
+    "suiteSetup",
+    "suiteTeardown",
+    "specify",
+    "xspecify",
+    "bench",
+    "test.fixme",
+    "test.fail",
+    "test.slow",
+    "test.beforeEach",
+    "test.afterEach",
+    "test.beforeAll",
+    "test.afterAll",
 ];
 
 struct Info {
@@ -848,7 +878,10 @@ fn variable(v: &VariableDeclaration, exported: bool, span: Span, ctx: &Ctx) -> I
                 .and_then(call_name)
                 .is_some_and(|n| framework_role(ctx.kind, &n).is_some())
         });
-    if (v.kind != VariableDeclarationKind::Const && !rune_let) || v.declare {
+    // Tests declare shared fields with `let` (`let cart;`, assigned in a `beforeEach`): they move
+    // like a `const`.
+    let test_let = ctx.kind == FileKind::Test && v.kind == VariableDeclarationKind::Let;
+    if (v.kind != VariableDeclarationKind::Const && !rune_let && !test_let) || v.declare {
         return if v.declare {
             type_like("declare")
         } else {
@@ -866,6 +899,11 @@ fn variable(v: &VariableDeclaration, exported: bool, span: Span, ctx: &Ctx) -> I
             declared.extend(b.symbol_id.get());
         }
         let Some(init) = &d.init else {
+            if test_let {
+                roles.push(Role::Constant);
+                function_like = false;
+                continue;
+            }
             return Info::barrier(label(ctx.source, v.span));
         };
         let name = d.id.get_identifier_name().map(|n| n.to_string());
@@ -943,20 +981,98 @@ fn variable(v: &VariableDeclaration, exported: bool, span: Span, ctx: &Ctx) -> I
     }
 }
 
-fn test_call_role(path: &str) -> Option<(Role, u32)> {
+/// Role of a test-runner call (Jest, Vitest, Mocha BDD and TDD, Jasmine, Cypress, Playwright).
+/// `has_fn`: the call is given a function; Mocha's `before` / `setup` … are hooks only then.
+fn test_call_role(path: &str, has_fn: bool) -> Option<(Role, u32)> {
     let base = path.split('.').next().unwrap_or(path);
-    Some(match path {
-        "jest.mock" | "vi.mock" | "jest.unmock" | "vi.unmock" => (Role::Mock, CHAIN_MOCK),
-        "beforeEach" | "beforeAll" => (Role::HooksBefore, CHAIN_BEFORE),
-        "afterEach" | "afterAll" => (Role::HooksAfter, CHAIN_AFTER),
+    let hook = |role, chain| Some((role, chain));
+    match path {
+        "jest.mock" | "vi.mock" | "jest.unmock" | "vi.unmock" | "jest.doMock" | "vi.doMock" => {
+            hook(Role::Mock, CHAIN_MOCK)
+        }
+        // Playwright options apply to the whole file or `describe`, wherever they stand.
+        "test.use" | "test.describe.configure" => hook(Role::Mock, CHAIN_MOCK),
+        "beforeAll" | "test.beforeAll" => hook(Role::HooksBeforeAll, CHAIN_BEFORE_ALL),
+        "beforeEach" | "test.beforeEach" => hook(Role::HooksBefore, CHAIN_BEFORE),
+        "afterEach" | "test.afterEach" => hook(Role::HooksAfter, CHAIN_AFTER),
+        "afterAll" | "test.afterAll" => hook(Role::HooksAfterAll, CHAIN_AFTER_ALL),
+        "before" | "suiteSetup" if has_fn => hook(Role::HooksBeforeAll, CHAIN_BEFORE_ALL),
+        "setup" if has_fn => hook(Role::HooksBefore, CHAIN_BEFORE),
+        "teardown" if has_fn => hook(Role::HooksAfter, CHAIN_AFTER),
+        "after" | "suiteTeardown" if has_fn => hook(Role::HooksAfterAll, CHAIN_AFTER_ALL),
+        "before" | "after" | "setup" | "teardown" | "suiteSetup" | "suiteTeardown" => None,
+        // `test.step`, `test.info`, `test.expect`: only inside tests; keep them where they are.
+        _ if path.starts_with("test.") && !is_test_or_describe_path(path) => None,
         _ if matches!(
             base,
-            "describe" | "it" | "test" | "fdescribe" | "xdescribe" | "fit" | "xit" | "xtest"
+            "describe"
+                | "it"
+                | "test"
+                | "fdescribe"
+                | "xdescribe"
+                | "fit"
+                | "xit"
+                | "xtest"
+                | "context"
+                | "xcontext"
+                | "specify"
+                | "xspecify"
+                | "suite"
+                | "bench"
         ) =>
         {
-            (Role::Tests, CHAIN_TESTS | CHAIN_IMPURE)
+            Some((Role::Tests, CHAIN_TESTS | CHAIN_IMPURE))
         }
-        _ => return None,
+        _ => None,
+    }
+}
+
+/// `test.only`, `test.skip`, `test.describe.serial`, … : a test or a group, not a `test.*` helper.
+fn is_test_or_describe_path(path: &str) -> bool {
+    let mut parts = path.split('.');
+    parts.next();
+    parts.all(|p| {
+        matches!(
+            p,
+            "describe"
+                | "only"
+                | "skip"
+                | "todo"
+                | "fixme"
+                | "fail"
+                | "failing"
+                | "slow"
+                | "concurrent"
+                | "serial"
+                | "parallel"
+                | "each"
+                | "for"
+                | "sequential"
+                | "shuffle"
+                | "runIf"
+                | "skipIf"
+        )
+    })
+}
+
+/// `describe(…)`, `context(…)`, `suite(…)`, `test.describe(…)`, `describe.each(t)(…)`: a group
+/// whose body is ordered too.
+fn is_describe_path(path: &str) -> bool {
+    let mut parts = path.split('.');
+    match parts.next() {
+        Some("describe" | "fdescribe" | "xdescribe" | "context" | "xcontext" | "suite") => true,
+        Some("test") => parts.next() == Some("describe") && path != "test.describe.configure",
+        _ => false,
+    }
+}
+
+/// The call is given a function (a hook body), not just values.
+fn has_function_arg(call: &CallExpression) -> bool {
+    call.arguments.iter().any(|a| {
+        matches!(
+            a.as_expression(),
+            Some(Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_))
+        )
     })
 }
 
@@ -1017,7 +1133,7 @@ fn expression_statement(es: &ExpressionStatement, ctx: &Ctx) -> Info {
     if ctx.kind == FileKind::Test
         && let Expression::CallExpression(call) = &es.expression
         && let Some(path) = test_call_path(call)
-        && let Some((role, chains)) = test_call_role(&path)
+        && let Some((role, chains)) = test_call_role(&path, has_function_arg(call))
     {
         let mut c = Collector::module(ctx.scoping, ctx.options);
         c.lazy_callees = TEST_CALLBACK_LAZY;
@@ -1174,7 +1290,13 @@ fn plan_describe_blocks(
     let source = ctx.source;
     {
         let inner_order = vec![
+            vec![Role::Mock],
             vec![Role::Constant, Role::Styles],
+            vec![Role::HooksBeforeAll],
+            vec![Role::HooksBefore],
+            vec![Role::HooksAfter],
+            vec![Role::HooksAfterAll],
+            vec![Role::Tests],
             vec![
                 Role::Helper,
                 Role::Exported,
@@ -1183,14 +1305,11 @@ fn plan_describe_blocks(
                 Role::Statics,
                 Role::Wrappers,
             ],
-            vec![Role::HooksBefore],
-            vec![Role::HooksAfter],
-            vec![Role::Tests],
         ];
         for stmt in stmts {
             if let Statement::ExpressionStatement(es) = stmt
                 && let Expression::CallExpression(call) = &es.expression
-                && test_call_path(call).is_some_and(|p| p.split('.').next() == Some("describe"))
+                && test_call_path(call).is_some_and(|p| is_describe_path(&p))
                 && let Some(body) = call.arguments.iter().rev().find_map(|a| match a.as_expression() {
                     Some(Expression::ArrowFunctionExpression(f)) => match &f.body {
                         ArrowFunctionBody::FunctionBody(b) => Some(&**b),

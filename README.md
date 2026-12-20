@@ -180,8 +180,7 @@ second run changes nothing. Flow files are skipped.
 **File layout** (top-level statements, every file): types → constants → helpers → exported functions →
 components and hooks (each with its `Props` type directly above, `displayName` / statics and `memo(…)` wrappers
 directly below) → styles → exports. Other kinds follow DESIGN §5.1: Redux Toolkit slices (initial state →
-slice → actions → selectors → default export), sagas (workers → helpers → watchers), tests (`jest.mock` first;
-in `describe`: `before*` → `after*` → tests, test order kept), Storybook (meta → default export → stories),
+slice → actions → selectors → default export), sagas (workers → helpers → watchers), tests (see **Tests** below), Storybook (meta → default export → stories),
 Next.js / Remix / Expo Router routes (config → metadata → static params → loader → action → component →
 `ErrorBoundary`), types-only files (enums → types → interfaces). Class components: statics → constructor / state → lifecycle in React call order → handlers → `render*` →
 `render()` (fields that run code keep their order). App entry files and codegen specs are not
@@ -294,7 +293,7 @@ left as written.
 - Python classes: docstring → statements that run with the class body (attributes, nested classes such as
   Django `Meta` / choices, `if` blocks; in their order) → `__new__` / `__init__` / `__post_init__` → other
   dunders → properties (setters stay with their getter) → class / static methods → public → `_private`
-  methods. A decorator outside `property`, `classmethod`, `staticmethod`, `cached_property`, `abstractmethod`,
+  methods (test classes: see **Tests** below). A decorator outside `property`, `classmethod`, `staticmethod`, `cached_property`, `abstractmethod`,
   `override`, `overload`, `x.setter` (validators, routes, fixtures, …), or a class-level statement that names
   a method, leaves the class as written.
 - Java classes: static fields and `static {}` blocks → instance fields and `{}` blocks (each in their order)
@@ -306,6 +305,29 @@ left as written.
   `New<Type>` constructors and its methods → other functions.
 
 A file the grammar cannot fully read is left unchanged. Clean rules are JS / TS only.
+
+**Tests: one rule in every language.** Shared fields, fakes and mocks first → lifecycle hooks in the order the
+runner calls them → tests, in their original order (never sorted) → helpers.
+- Jest, Vitest, Mocha (BDD and TDD), Jasmine, Cypress, Playwright: `jest.mock` / `vi.mock` / `test.use` →
+  shared values (`let cart;`) → `beforeAll` → `beforeEach` → `afterEach` → `afterAll` → tests and nested
+  `describe` / `context` / `test.describe` → helpers, at the top level and in every `describe`. Mocha's
+  `before` / `after` / `setup` / `teardown` count as hooks only when given a function.
+- JUnit 3/4/5, TestNG (Java), JUnit and kotlin.test (Kotlin): fields → constructors → `@BeforeSuite` …
+  `@AfterSuite` in run order → `@Test` methods → helpers (→ companion object in Kotlin).
+- unittest and pytest: class attributes → fixtures → `setUpClass` → `setUp` → `asyncSetUp` → `asyncTearDown` →
+  `tearDown` → `tearDownClass` (and `setup_method` / `teardown_method` …) → `test_*` → helpers. In a pytest
+  module: imports and statements → fixtures → `setup_module` … `teardown_module` → tests and `Test…` classes →
+  helpers. A decorator, default value or module-level statement that needs a moving function leaves the file
+  as written.
+- Go `_test.go`: constants, variables, types → `TestMain` → `Test…`, `Benchmark…`, `Fuzz…`, `Example…` →
+  helpers; testify suites: `SetupSuite` → `SetupTest` → `BeforeTest` → `AfterTest` → `TearDownTest` →
+  `TearDownSuite` → `Test…` methods → helpers.
+- XCTest and Swift Testing: nested types → static members → properties → `init` → class `setUp` → `setUp`
+  (async, `WithError`, plain) → `tearDown` (the reverse) → class `tearDown` → tests (`test…`, `@Test`) →
+  helpers.
+- Dart `flutter_test` / `package:test`, in `main()` and every `group`: shared variables and local functions
+  (Dart reads a local name only after its declaration) → `setUpAll` → `setUp` → `tearDown` → `tearDownAll` →
+  `test` / `testWidgets` / `group`.
 
 **JetBrains plugin** ([packages/jetbrains](packages/jetbrains)): Code | Curate File and optional curate on
 save in IntelliJ IDEA, WebStorm, Android Studio … (2024.3+), through `curator --stdin-filepath --json`. Built
