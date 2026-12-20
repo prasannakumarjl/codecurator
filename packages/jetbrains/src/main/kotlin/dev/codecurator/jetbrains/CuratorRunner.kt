@@ -78,6 +78,27 @@ object CuratorRunner {
 
     private fun compareVersions(a: List<Int>, b: List<Int>) = a.zip(b).map { (x, y) -> x.compareTo(y) }.firstOrNull { it != 0 } ?: 0
 
+    /** `curator <args>` in `dir`: its standard output, or a [CuratorException]. */
+    fun cli(args: List<String>, dir: String, project: Project?, timeoutMs: Int = 120_000): String {
+        val exe = binary(project)
+        val command = GeneralCommandLine(exe).withCharset(StandardCharsets.UTF_8).withParameters(args)
+            .withWorkDirectory(dir)
+        File(exe).parentFile?.takeIf { File(exe).isAbsolute && it.isDirectory }?.let { bin ->
+            val path = command.effectiveEnvironment["PATH"] ?: EnvironmentUtil.getValue("PATH") ?: ""
+            command.withEnvironment("PATH", bin.path + File.pathSeparator + path)
+        }
+        val handler = try {
+            CapturingProcessHandler(command)
+        } catch (e: ExecutionException) {
+            throw CuratorException("could not find or run `${command.exePath}`: ${e.message}. Install it with `npm i -g codecurator` (or add codecurator to the project), or set its full path in Settings | Tools | Curator.")
+        }
+        handler.processInput.close()
+        val out = handler.runProcess(timeoutMs)
+        if (out.isTimeout) throw CuratorException("`${command.exePath}` timed out")
+        if (out.exitCode != 0) throw CuratorException("`${command.exePath} ${args.joinToString(" ")}` failed: ${out.stderr.trim()}")
+        return out.stdout
+    }
+
     fun run(text: String, path: String, project: Project?, timeoutMs: Int = 10_000): Result {
         val settings = CuratorSettings.get()
         val exe = binary(project)

@@ -63,3 +63,9 @@ intellijPlatform {
         }
     }
 }
+
+// The setup prompt for coding agents is the repository's docs/setup-prompt.md (one copy for the CLI,
+// the editors and the docs).
+tasks.processResources {
+    from(rootDir.resolve("../../docs/setup-prompt.md")) { into("curator") }
+}

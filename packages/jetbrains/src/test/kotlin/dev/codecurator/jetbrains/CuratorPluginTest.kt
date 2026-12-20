@@ -101,4 +101,24 @@ class CuratorPluginTest : BasePlatformTestCase() {
         // A real `curator` on the PATH wins; otherwise the nvm one is found.
         assertTrue("found $found", found == launcher.path || (found != null && File(found).canExecute()))
     }
+
+    fun testOnboardingFindsAgentsAndShipsThePrompt() {
+        val dir = java.nio.file.Files.createTempDirectory("agents").toFile()
+        assertEquals(emptyList<String>(), CuratorOnboarding.agentsIn(dir.path))
+        File(dir, "CLAUDE.md").writeText("# x\n")
+        File(dir, ".cursor").mkdirs()
+        assertEquals(listOf("Claude Code", "Cursor"), CuratorOnboarding.agentsIn(dir.path))
+        assertEquals("Claude Code and Cursor", CuratorOnboarding.names(listOf("Claude Code", "Cursor")))
+        assertTrue(CuratorOnboarding.setupPrompt.contains("curator init --ai"))
+    }
+
+    fun testSharesContextThroughTheCli() {
+        val dir = java.nio.file.Files.createTempDirectory("share").toFile()
+        File(dir, "CLAUDE.md").writeText("# Project\n")
+        val out = CuratorRunner.cli(listOf("ai", "setup", "--yes"), dir.path, project)
+        assertTrue(out, out.contains("added the curator MCP server to .mcp.json"))
+        assertTrue(File(dir, "CLAUDE.md").readText().contains("curator:start"))
+        val status = CuratorRunner.cli(listOf("ai", "status", "--json"), dir.path, project)
+        assertTrue(status, status.contains("\"complete\": true"))
+    }
 }

@@ -15,6 +15,9 @@ use serde_json::{Value, json};
 use crate::hook_cmd::{add_claude, add_cursor};
 use crate::notes_cmd::project_root;
 
+/// The setup prompt for coding agents (`curator ai prompt`; the same text is in the editors and the docs).
+pub const SETUP_PROMPT: &str = include_str!("../../../docs/setup-prompt.md");
+
 /// An agent Curator can share context with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Agent {
@@ -420,6 +423,11 @@ pub fn setup_cmd(configs: &ConfigResolver, args: &SetupArgs) -> Result<ExitCode>
         && matches!(configs.resolve(&root.join("index.tsx")), Ok(Resolved::Options(o)) if o.ai.folder_summaries);
     if parts.contains(&Part::Summaries) && !map_wrote_summaries {
         let _ = crate::map_cmd::summaries_cmd(&[], configs, false)?;
+    }
+    if parts.contains(&Part::Summaries) {
+        // A project with no source folders yet still counts as shared (and is filled on the next run).
+        let dir = root.join(notes_root(&root, configs)).join("summaries");
+        std::fs::create_dir_all(&dir).with_context(|| format!("creating {}", dir.display()))?;
     }
     if parts.contains(&Part::Mcp) {
         for a in &agents {

@@ -3,15 +3,23 @@
   <name>Curator</name>
   <vendor url="https://github.com/prasannakumarjl/codecurator">Curator</vendor>
   <description><![CDATA[
-    Organise, clean and document code with <a href="https://github.com/prasannakumarjl/codecurator">Curator</a>:
-    one standard layout for React, React Native, Vue, Svelte, Angular, Flutter, SwiftUI, Jetpack Compose, Kotlin,
-    Python, Java and Go files.
+    <p><b>Prettier formats your code. Curator curates it.</b> One standard layout for React, React Native, Vue,
+    Svelte, Angular, Flutter, SwiftUI, Jetpack Compose, Kotlin, Python, Java and Go files, unused code removed
+    only when it is safe, notes next to the code, and a map of the project for AI agents.</p>
     <ul>
-      <li><b>Code | Curate File</b> (also in the editor's context menu) runs Curator on the open file.</li>
-      <li>Optionally on save: <b>Settings | Tools | Curator</b>.</li>
+      <li><b>Code | Curate File</b> (also in the editor's context menu): organise and clean the open file.
+      Moves never change behaviour; when Curator is not sure, it leaves the code as it is.</li>
+      <li><b>Curate on save</b>: Settings | Tools | Curator.</li>
+      <li><b>Tools | Curator: Share Context with AI Agents</b>: gives Claude Code, Cursor, Copilot, Windsurf and
+      AGENTS.md agents the project's rules, a codebase map (CODEMAP.md), folder summaries, the curator MCP
+      server and an after-edit hook, so they have it from their first session. Offered automatically when a
+      project has an agent set up.</li>
+      <li><b>Tools | Curator: Copy Setup Prompt for AI Agents</b>: a prompt to paste into any coding agent; it
+      installs Curator, writes the config and shares the context.</li>
     </ul>
-    Needs the <code>curator</code> binary: <code>npm i -D codecurator</code> (found in the project's
-    <code>node_modules/.bin</code>) or on the PATH, or set its path in the settings.
+    <p>Uses the <code>curator</code> CLI: <code>npm i -D codecurator</code> in the project, or
+    <code>npm i -g codecurator</code> (found under nvm, Volta, Homebrew and pnpm too), or set its path in the
+    settings. <a href="https://prasannakumarjl.github.io/codecurator/">Docs</a></p>
   ]]></description>
 
   <depends>com.intellij.modules.platform</depends>
@@ -20,6 +28,7 @@
     <applicationConfigurable parentId="tools" instance="dev.codecurator.jetbrains.CuratorConfigurable"
                              id="dev.codecurator.jetbrains.settings" displayName="Curator"/>
     <notificationGroup id="Curator" displayType="BALLOON"/>
+    <postStartupActivity implementation="dev.codecurator.jetbrains.CuratorStartup"/>
   </extensions>
 
   <applicationListeners>
@@ -33,5 +42,14 @@
       <add-to-group group-id="CodeMenu" anchor="last"/>
       <add-to-group group-id="EditorPopupMenu" anchor="last"/>
     </action>
+    <group id="Curator.ToolsGroup" text="Curator" popup="true">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+      <action id="Curator.ShareWithAgents" class="dev.codecurator.jetbrains.ShareWithAgentsAction"
+              text="Share Context with AI Agents"
+              description="Rules, codebase map, folder summaries, MCP server and after-edit hook for the project's AI agents"/>
+      <action id="Curator.CopySetupPrompt" class="dev.codecurator.jetbrains.CopySetupPromptAction"
+              text="Copy Setup Prompt for AI Agents"
+              description="A prompt for any coding agent: install Curator, set it up and share its context"/>
+    </group>
   </actions>
 </idea-plugin>

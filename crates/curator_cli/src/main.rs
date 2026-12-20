@@ -246,6 +246,8 @@ enum Command {
 
 #[derive(Subcommand)]
 enum AiCommand {
+    /// A prompt to paste into any coding agent: install Curator, set it up and share its context.
+    Prompt,
     /// AI agents set up in the project (Claude Code, Cursor, Copilot, Windsurf, AGENTS.md) and which of
     /// Curator's context they already have.
     Status {
@@ -1065,7 +1067,10 @@ fn welcome_once(cli: &Cli) {
             names.join(", ")
         ));
     }
-    text.push_str("\nDocs: https://prasannakumarjl.github.io/codecurator/ (shown once)\n\n");
+    text.push_str(
+        "\n`curator ai prompt` prints a prompt that has any coding agent set Curator up for you.\n\
+         Docs: https://prasannakumarjl.github.io/codecurator/ (shown once)\n\n",
+    );
     eprint!("{text}");
 }
 
@@ -1103,7 +1108,14 @@ fn main() -> ExitCode {
         Some(Command::Mcp { config }) => mcp::serve(config.as_deref()),
         Some(Command::Init { base, ai, no_ai }) => std::env::current_dir()
             .map_err(anyhow::Error::from)
-            .and_then(|dir| init_cmd::init_cmd(&dir, base.clone()))
+            .and_then(|dir| match init_cmd::init_cmd(&dir, base.clone()) {
+                // `init --ai` on a configured project still shares the context.
+                Err(e) if *ai && e.to_string().contains("already") => {
+                    println!("{}; kept it", e.to_string().split(':').next().unwrap_or("config"));
+                    Ok(())
+                }
+                r => r,
+            })
             .and_then(|()| {
                 if *no_ai {
                     return Ok(ExitCode::SUCCESS);
@@ -1125,6 +1137,12 @@ fn main() -> ExitCode {
                     },
                 )
             }),
+        Some(Command::Ai {
+            command: AiCommand::Prompt,
+        }) => {
+            print!("{}", ai_cmd::SETUP_PROMPT);
+            Ok(ExitCode::SUCCESS)
+        }
         Some(Command::Ai {
             command: AiCommand::Status { json, config },
         }) => ConfigResolver::new(config.as_deref())
