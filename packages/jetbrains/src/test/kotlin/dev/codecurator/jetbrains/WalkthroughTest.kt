@@ -127,7 +127,7 @@ class WalkthroughTest : BasePlatformTestCase() {
         assertEquals("export const a = 1;\n", myFixture.editor.document.text)
         val error = notes.single()
         assertEquals(NotificationType.ERROR, error.type)
-        assertTrue(error.content, error.content.contains("could not run") && error.content.contains("Settings | Tools | Curator"))
+        assertTrue(error.content, error.content.contains("could not find or run") && error.content.contains("Settings | Tools | Curator"))
         // On save: one warning for the session, not one per save.
         notes.clear()
         CuratorSettings.get().runOnSave = true

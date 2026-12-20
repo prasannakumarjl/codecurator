@@ -30,6 +30,7 @@ class CuratorPluginTest : BasePlatformTestCase() {
           const [count, setCount] = useState(0);
 
           const onClick = () => setCount(count + 1);
+
           return <button onClick={onClick}>{count}</button>;
         }
     """.trimIndent() + "\n"
@@ -88,5 +89,16 @@ class CuratorPluginTest : BasePlatformTestCase() {
         myFixture.configureByText("notes.txt", input)
         myFixture.performEditorAction("Curator.CurateFile")
         assertEquals(input, myFixture.editor.document.text)
+    }
+
+    fun testFindsAGlobalInstallOutsideThePath() {
+        // An nvm-style global install the IDE's PATH does not include.
+        val home = java.nio.file.Files.createTempDirectory("home").toFile()
+        val bin = File(home, ".nvm/versions/node/v22.18.0/bin").apply { mkdirs() }
+        File(home, ".nvm/versions/node/v9.0.0/bin").mkdirs()
+        val launcher = File(bin, "curator").apply { writeText("#!/bin/sh\n"); setExecutable(true) }
+        val found = CuratorRunner.installed(home.path)
+        // A real `curator` on the PATH wins; otherwise the nvm one is found.
+        assertTrue("found $found", found == launcher.path || (found != null && File(found).canExecute()))
     }
 }
