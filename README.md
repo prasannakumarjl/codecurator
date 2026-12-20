@@ -299,6 +299,9 @@ left as written.
   a method, leaves the class as written.
 - Java classes: static fields and `static {}` blocks → instance fields and `{}` blocks (each in their order)
   → constructors → methods (in their order) → nested types. Enums, records and interfaces are left alone.
+  Test classes (JUnit 3/4/5, TestNG): lifecycle methods in the order they run (`@BeforeSuite` → `@BeforeTest` →
+  `@BeforeAll` / `@BeforeClass` → `@BeforeEach` / `@BeforeMethod` → the `@After…` ones in reverse) → tests, in
+  their order (`priority`, `dependsOnMethods` untouched) → helpers and `@DataProvider`s.
 - Go files: constants → variables → `init` functions (each in their order) → each type followed by its
   `New<Type>` constructors and its methods → other functions.
 

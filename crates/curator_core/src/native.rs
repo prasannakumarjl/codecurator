@@ -15,7 +15,8 @@
 //!   properties, class / static methods, public, private methods. A decorator outside a known list, or a
 //!   statement that names a method, leaves the class unchanged; defs sharing a name stay together.
 //! - **Java**: class members. Static fields and blocks, then instance fields and blocks (each in their
-//!   order), constructors, methods (in their order), nested types.
+//!   order), constructors, methods (in their order), nested types. In test classes (JUnit 3/4/5, TestNG) the
+//!   methods are: lifecycle methods in the order they run, tests (in their order), helpers.
 //! - **Go**: top-level declarations. Constants, variables and `init` functions (each in their order), then
 //!   each type followed by its `New…` constructors and its methods, then other functions.
 //!
@@ -932,18 +933,56 @@ mod python {
 mod java {
     use super::*;
 
-    // Groups, in order.
+    // Groups, in order. In a test class (JUnit 3/4/5, TestNG): lifecycle methods in the order they run,
+    // then the tests (in their order: some runners depend on it), then helpers.
     const STATIC_FIELDS: usize = 0;
     const FIELDS: usize = 1;
     const CONSTRUCTORS: usize = 2;
-    const METHODS: usize = 3;
-    const TYPES: usize = 4;
+    const LIFECYCLE: usize = 3;
+    const TESTS: usize = 4;
+    const METHODS: usize = 5;
+    const TYPES: usize = 6;
 
-    pub(super) fn targets(root: Node, _source: &str) -> Vec<Target> {
+    /// Lifecycle annotations → when they run (JUnit 4/5, TestNG).
+    const PHASES: &[(&str, usize)] = &[
+        ("BeforeSuite", 0),
+        ("BeforeTest", 1),
+        ("BeforeAll", 2),
+        ("BeforeClass", 2),
+        ("BeforeGroups", 3),
+        ("BeforeEach", 4),
+        ("BeforeMethod", 4),
+        ("Before", 4),
+        ("AfterEach", 5),
+        ("AfterMethod", 5),
+        ("After", 5),
+        ("AfterGroups", 6),
+        ("AfterAll", 7),
+        ("AfterClass", 7),
+        ("AfterTest", 8),
+        ("AfterSuite", 9),
+    ];
+    const TEST_ANNOTATIONS: &[&str] = &[
+        "Test",
+        "ParameterizedTest",
+        "RepeatedTest",
+        "TestFactory",
+        "TestTemplate",
+        "Property",
+        "Example",
+    ];
+
+    pub(super) fn targets(root: Node, source: &str) -> Vec<Target> {
         named_children(root)
             .into_iter()
             .filter(|c| c.kind() == "class_declaration")
-            .filter_map(|c| body_target(c, child_of_kind(c, "class_body")?, &|m| member(m).map(|r| (r, 0))))
+            .filter_map(|c| {
+                // JUnit 3: `extends TestCase`, lifecycle and tests by name.
+                let junit3 = c
+                    .child_by_field_name("superclass")
+                    .is_some_and(|s| node_text(source, s).trim_end().ends_with("TestCase"));
+                body_target(c, child_of_kind(c, "class_body")?, &|m| member(m, source, junit3))
+            })
             .collect()
     }
 
@@ -951,19 +990,55 @@ mod java {
         child_of_kind(n, "modifiers").is_some_and(|m| has_child(m, &["static"]))
     }
 
-    fn member(n: Node) -> Option<usize> {
+    /// Simple names of a declaration's annotations (`@org.junit.Test` → `Test`).
+    fn annotations<'s>(n: Node, source: &'s str) -> Vec<&'s str> {
+        let Some(mods) = child_of_kind(n, "modifiers") else {
+            return vec![];
+        };
+        named_children(mods)
+            .into_iter()
+            .filter(|a| matches!(a.kind(), "marker_annotation" | "annotation"))
+            .filter_map(|a| a.child_by_field_name("name"))
+            .map(|name| node_text(source, name).rsplit('.').next().unwrap_or(""))
+            .collect()
+    }
+
+    fn method(n: Node, source: &str, junit3: bool) -> (usize, usize) {
+        let names = annotations(n, source);
+        if let Some(phase) = names
+            .iter()
+            .find_map(|a| PHASES.iter().find(|(p, _)| p == a).map(|(_, w)| *w))
+        {
+            return (LIFECYCLE, phase);
+        }
+        if names.iter().any(|a| TEST_ANNOTATIONS.contains(a)) {
+            return (TESTS, 0);
+        }
+        if junit3 {
+            let name = n.child_by_field_name("name").map_or("", |x| node_text(source, x));
+            match name {
+                "setUp" => return (LIFECYCLE, 4),
+                "tearDown" => return (LIFECYCLE, 5),
+                _ if name.starts_with("test") => return (TESTS, 0),
+                _ => {}
+            }
+        }
+        (METHODS, 0)
+    }
+
+    fn member(n: Node, source: &str, junit3: bool) -> Option<(usize, usize)> {
         Some(match n.kind() {
             // Initialisers run in order: static ones at class load, instance ones per object.
-            "field_declaration" if is_static(n) => STATIC_FIELDS,
-            "static_initializer" => STATIC_FIELDS,
-            "field_declaration" | "block" => FIELDS,
-            "constructor_declaration" | "compact_constructor_declaration" => CONSTRUCTORS,
-            "method_declaration" => METHODS,
+            "field_declaration" if is_static(n) => (STATIC_FIELDS, 0),
+            "static_initializer" => (STATIC_FIELDS, 0),
+            "field_declaration" | "block" => (FIELDS, 0),
+            "constructor_declaration" | "compact_constructor_declaration" => (CONSTRUCTORS, 0),
+            "method_declaration" => method(n, source, junit3),
             "class_declaration"
             | "interface_declaration"
             | "enum_declaration"
             | "record_declaration"
-            | "annotation_type_declaration" => TYPES,
+            | "annotation_type_declaration" => (TYPES, 0),
             _ => return None,
         })
     }

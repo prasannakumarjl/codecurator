@@ -484,8 +484,14 @@ mod tests {
         let all = include_str!("../../../docs/setup-prompts.md");
         let readme = include_str!("../../../README.md");
         let body: String = SETUP_PROMPT.trim_end().to_owned();
-        assert!(all.contains(&body), "docs/setup-prompts.md must contain docs/setup-prompt.md");
-        assert!(readme.contains(&body), "README.md must contain docs/setup-prompt.md");
+        assert!(
+            all.contains(&body),
+            "docs/setup-prompts.md must contain docs/setup-prompt.md"
+        );
+        assert!(
+            readme.contains(&body),
+            "README.md must contain docs/setup-prompt.md"
+        );
     }
 
     #[test]
