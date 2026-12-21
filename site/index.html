@@ -543,13 +543,23 @@
   .also > div { padding: 14px 16px; border-radius: var(--r); border: 1px dashed var(--line-2); }
   @media (max-width: 560px) { .hl, .also { grid-template-columns: minmax(0, 1fr); } }
   .ai-side .note { margin: 0; }
-  .tokstat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px; border-radius: var(--r); border: 1px solid rgba(34,211,238,.25); background: rgba(34,211,238,.05); }
-  .tokstat .big b { display: block; font-size: 40px; line-height: 1; font-weight: 700; color: var(--cyan); letter-spacing: -0.02em; }
-  .tokstat .big.second b { color: var(--violet); }
-  .tokstat .big span { display: block; margin-top: 6px; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
-  .tokstat p { grid-column: 1 / -1; margin: 0; color: var(--dim); font-size: 12.5px; line-height: 1.5; }
-  .tokstat a { color: var(--cyan); }
-  @media (max-width: 560px) { .tokstat .big b { font-size: 34px; } }
+  .herostat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 40px; align-items: start; margin: -16px 0 64px; padding: 28px 32px; border-radius: var(--r-lg); border: 1px solid rgba(34,211,238,.25); background: linear-gradient(135deg, rgba(34,211,238,.07), rgba(139,92,246,.07)); }
+  .herostat .num { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .herostat .num b { font-size: 104px; line-height: .9; font-weight: 800; letter-spacing: -0.04em; background: linear-gradient(135deg, var(--cyan), var(--violet-soft)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .herostat .method { align-self: flex-start; display: inline-block; width: auto; font-size: 12.5px; color: var(--cyan); text-decoration: none; border: 1px solid rgba(34,211,238,.3); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+  .herostat .method:hover { color: var(--white); border-color: var(--cyan); }
+  .herostat .claim { margin: 0; font-size: 22px; line-height: 1.35; font-weight: 600; color: var(--white); text-wrap: pretty; }
+  .herostat .sub { margin: 12px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+  .herostat .sub b { color: var(--white); font-weight: 600; }
+  .herostat .scope { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--dim); }
+  .herostat .rerun { margin-top: 14px; }
+  .herostat .rerun summary { cursor: pointer; font-size: 13px; color: var(--cyan); list-style: none; }
+  .herostat .rerun summary::-webkit-details-marker { display: none; }
+  .herostat .rerun summary::before { content: "+ "; }
+  .herostat .rerun[open] summary::before { content: "− "; }
+  .herostat .rerun summary span { color: var(--dim); margin-left: 6px; }
+  .herostat .rerun pre { margin: 10px 0 0; padding: 12px 14px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: rgba(0,0,0,.35); overflow-x: auto; font-size: 12px; line-height: 1.6; color: #CBD5E1; }
+  @media (max-width: 760px) { .herostat { grid-template-columns: minmax(0, 1fr); padding: 22px; margin: -8px 0 40px; } .herostat .num { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; } .herostat .num b { font-size: 72px; } .herostat .claim { font-size: 19px; } }
 
   /* workflow: compact tool strip, then real configuration */
   .flow { gap: 0; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: var(--ink); }
@@ -875,6 +885,26 @@ loaded for its side effects; level `aggressive` removes it</pre></div></figure><
       <p class="lead">Curator is not a chatbot and does not write code. It gives agents a predictable codebase and the tools to
       read only what they need, then curates what they write.</p>
     </div>
+    <div class="herostat" aria-label="Measured token saving">
+      <div class="num">
+        <b>83%</b>
+        <a class="method" href="https://github.com/prasannakumarjl/codecurator/tree/main/bench/reading">Method &amp; raw data<span aria-hidden="true"> ↗</span></a>
+      </div>
+      <div class="txt">
+        <p class="claim">fewer tokens read by an agent that uses Curator's outline than by one that opens whole files.</p>
+        <p class="sub"><b>45%</b> fewer than an agent that reads only the whole component · <b>85%</b> fewer to find where something is used · 150 random tasks in Bluesky, Mattermost Mobile and Dub.</p>
+        <p class="scope">What this measures: the tokens an agent reads to find and open code. It is not your total AI API cost, and not a saving on every task: on small components a careful agent can read less.</p>
+        <details class="rerun">
+          <summary>Run the benchmark yourself <span>free, no model calls</span></summary>
+<pre><code>git clone https://github.com/prasannakumarjl/codecurator &amp;&amp; cd codecurator
+cargo build --release -p curator_cli
+bench/fetch.sh /tmp/apps
+CURATOR=target/release/curator python3 bench/reading/reading_bench.py \
+  bluesky /tmp/apps/bluesky src 50 &gt; bluesky.json
+python3 bench/reading/summary.py</code></pre>
+        </details>
+      </div>
+    </div>
     <ol class="journey" aria-label="An agent's edit with Curator">
       <li><span class="i">1</span><b>Understand</b><code>curator map</code></li>
       <li><span class="i">2</span><b>Explore</b><code>curator outline</code></li>
@@ -907,11 +937,6 @@ loaded for its side effects; level `aggressive` removes it</pre></div></figure><
           <div><h3>After-edit hooks <code>hook</code></h3><p>The Claude Code plugin and the Cursor hook curate each file right after the agent writes it.</p></div>
           <div><h3>One-step sharing <code>ai setup</code></h3><p>Finds the project's agents and gives them the rules, map, summaries, MCP server and hook at once.</p></div>
           <div><h3>Setup by prompt <code>ai prompt</code></h3><p>Paste one prompt into your coding agent and it installs and sets up Curator for your stack.</p></div>
-        </div>
-        <div class="tokstat">
-          <div class="big"><b>83%</b><span>fewer tokens read than opening whole files</span></div>
-          <div class="big second"><b>45%</b><span>fewer than reading only the whole component</span></div>
-          <p>150 random tasks in Bluesky, Mattermost Mobile and Dub: change one section of a component or hook. Finding where it is used: 85% fewer. Reading cost only, not agent runs. <a href="https://github.com/prasannakumarjl/codecurator/tree/main/bench/reading">Method, limits and raw data</a>.</p>
         </div>
       </div>
     </div>

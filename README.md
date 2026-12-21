@@ -100,6 +100,16 @@ fewer** than a careful agent that reads only the whole component. Finding where 
 fewer tokens with the map than with grep. This counts reading cost, not agent runs; method, limits and raw data are in
 [bench/reading](bench/reading/README.md).
 
+It measures the tokens an agent reads to find and open code: not your total AI API cost, and not a saving on
+every task (on small components a careful agent can read less). Rerun it yourself, free, with no model calls:
+
+```sh
+cargo build --release -p curator_cli
+bench/fetch.sh /tmp/apps
+CURATOR=target/release/curator python3 bench/reading/reading_bench.py bluesky /tmp/apps/bluesky src 50 > bluesky.json
+python3 bench/reading/summary.py   # the published tables, from bench/reading/results.json
+```
+
 ## Try it
 
 ```sh
