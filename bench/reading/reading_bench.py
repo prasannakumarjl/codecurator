@@ -12,9 +12,11 @@ Usage: CURATOR=path/to/curator python3 bench/reading/reading_bench.py <app> <che
 (the apps and commits of bench/budgets.json; bench/fetch.sh fetches them). It changes the checkout and resets
 it with git afterwards. No model is called. Tokens ≈ characters / 4 for both sides. Read output is counted with its line-number prefix, as agents see it.
 """
-import json, os, random, re, subprocess, sys
+import json, os, random, re, shutil, subprocess, sys
 
 CUR = os.environ.get("CURATOR", "curator")
+# Curator runs inside each app's checkout: make a relative path (`target/release/curator`) absolute first.
+CUR = os.path.abspath(CUR) if os.sep in CUR else (shutil.which(CUR) or CUR)
 ENV = dict(os.environ, CURATOR_NO_WELCOME="1")
 PAGE = 2000
 
