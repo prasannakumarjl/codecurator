@@ -94,6 +94,12 @@ folder summaries, the `curator` MCP server (`.mcp.json`, `.cursor/mcp.json`, `.v
 after-edit hook. `curator init` offers it; the VS Code extension and the JetBrains plugin offer it when they
 open such a project. `curator ai status` shows what is shared; re-running only updates.
 
+**Measured:** on 150 random tasks in Bluesky, Mattermost Mobile and Dub (change one section of a component or
+hook), an agent using Curator's outline read **83% fewer tokens** than one that opens whole files, and **45%
+fewer** than a careful agent that reads only the whole component. Finding where something is used took 85%
+fewer tokens with the map than with grep. This counts reading cost, not agent runs; method, limits and raw data are in
+[bench/reading](bench/reading/README.md).
+
 ## Try it
 
 ```sh

@@ -543,6 +543,13 @@
   .also > div { padding: 14px 16px; border-radius: var(--r); border: 1px dashed var(--line-2); }
   @media (max-width: 560px) { .hl, .also { grid-template-columns: minmax(0, 1fr); } }
   .ai-side .note { margin: 0; }
+  .tokstat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px; border-radius: var(--r); border: 1px solid rgba(34,211,238,.25); background: rgba(34,211,238,.05); }
+  .tokstat .big b { display: block; font-size: 40px; line-height: 1; font-weight: 700; color: var(--cyan); letter-spacing: -0.02em; }
+  .tokstat .big.second b { color: var(--violet); }
+  .tokstat .big span { display: block; margin-top: 6px; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+  .tokstat p { grid-column: 1 / -1; margin: 0; color: var(--dim); font-size: 12.5px; line-height: 1.5; }
+  .tokstat a { color: var(--cyan); }
+  @media (max-width: 560px) { .tokstat .big b { font-size: 34px; } }
 
   /* workflow: compact tool strip, then real configuration */
   .flow { gap: 0; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: var(--ink); }
@@ -901,7 +908,11 @@ loaded for its side effects; level `aggressive` removes it</pre></div></figure><
           <div><h3>One-step sharing <code>ai setup</code></h3><p>Finds the project's agents and gives them the rules, map, summaries, MCP server and hook at once.</p></div>
           <div><h3>Setup by prompt <code>ai prompt</code></h3><p>Paste one prompt into your coding agent and it installs and sets up Curator for your stack.</p></div>
         </div>
-        <p class="note">We have not measured the token saving yet. A public before-and-after benchmark on real agent tasks is planned.</p>
+        <div class="tokstat">
+          <div class="big"><b>83%</b><span>fewer tokens read than opening whole files</span></div>
+          <div class="big second"><b>45%</b><span>fewer than reading only the whole component</span></div>
+          <p>150 random tasks in Bluesky, Mattermost Mobile and Dub: change one section of a component or hook. Finding where it is used: 85% fewer. Reading cost only, not agent runs. <a href="https://github.com/prasannakumarjl/codecurator/tree/main/bench/reading">Method, limits and raw data</a>.</p>
+        </div>
       </div>
     </div>
   </div>
